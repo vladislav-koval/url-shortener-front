@@ -1,19 +1,68 @@
-import { QRCodeStyling } from "@liquid-js/qr-code-styling";
-import type { QrOptions } from "./types";
+import { ErrorCorrectionLevel, QRCodeStyling } from "@liquid-js/qr-code-styling";
+import { DEFAULT_QR_OPTIONS, type QrGradient, type QrOptions } from "./types";
+
+function toLibraryGradient(gradient: QrGradient) {
+  return {
+    type: gradient.type,
+    // В библиотеке rotation в радианах, у нас в UI — градусы (понятнее пользователю).
+    rotation: ((gradient.rotation ?? 0) * Math.PI) / 180,
+    colorStops: [
+      { offset: 0, color: gradient.colors[0] },
+      { offset: 1, color: gradient.colors[1] },
+    ],
+  };
+}
 
 export function createQrCode(value: string, options: QrOptions = {}): QRCodeStyling {
+  const foregroundColor = options.foregroundColor ?? DEFAULT_QR_OPTIONS.foregroundColor;
+  const hasLogo = Boolean(options.logo?.src);
+
+  // Важно: у некоторых полей Options библиотеки (imageOptions, qrOptions)
+  // нет "?" в типе — библиотека мёржит переданный объект со своим дефолтом
+  // поверхностно, и явный undefined-ключ (а не отсутствие ключа) затирает
+  // дефолт целиком и роняет рендер (например imageOptions.imageSize).
+  // Поэтому ниже такие ключи добавляются только через spread, а не через
+  // тернарник с `: undefined`.
   return new QRCodeStyling({
     data: value,
     dotsOptions: {
-      color: options.foregroundColor ?? "#000000",
-      type: options.dotShape ?? "square",
+      color: foregroundColor,
+      type: options.dotShape ?? DEFAULT_QR_OPTIONS.dotShape,
+      ...(options.gradient ? { gradient: toLibraryGradient(options.gradient) } : {}),
     },
     backgroundOptions: {
-      color: options.backgroundColor ?? "#ffffff",
+      color: options.backgroundColor ?? DEFAULT_QR_OPTIONS.backgroundColor,
     },
-    cornersSquareOptions: options.cornerSquareShape
-      ? { type: options.cornerSquareShape }
-      : undefined,
-    cornersDotOptions: options.cornerDotShape ? { type: options.cornerDotShape } : undefined,
+    // color не задаём, если пользователь не выбрал отдельный цвет уголка —
+    // библиотека сама наследует его от dots (см. комментарий в её типах:
+    // "omitted values match dots").
+    ...(options.cornerSquareShape || options.cornerSquareColor
+      ? {
+          cornersSquareOptions: {
+            type: options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape,
+            ...(options.cornerSquareColor ? { color: options.cornerSquareColor } : {}),
+          },
+        }
+      : {}),
+    ...(options.cornerDotShape || options.cornerDotColor
+      ? {
+          cornersDotOptions: {
+            type: options.cornerDotShape ?? DEFAULT_QR_OPTIONS.cornerDotShape,
+            ...(options.cornerDotColor ? { color: options.cornerDotColor } : {}),
+          },
+        }
+      : {}),
+    // Логотип перекрывает часть модулей — берём максимальный уровень
+    // коррекции ошибок, чтобы QR оставался читаемым.
+    ...(hasLogo
+      ? {
+          qrOptions: { errorCorrectionLevel: ErrorCorrectionLevel.H },
+          image: options.logo!.src,
+          imageOptions: {
+            ...(options.logo!.size !== undefined ? { imageSize: options.logo!.size } : {}),
+            ...(options.logo!.margin !== undefined ? { margin: options.logo!.margin } : {}),
+          },
+        }
+      : {}),
   });
 }

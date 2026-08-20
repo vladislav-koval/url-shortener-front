@@ -54,7 +54,59 @@
     "copyError": "Не удалось скопировать",
     "download": "Скачать",
     "customize": "Настроить QR →",
-    "customizeSoon": "Скоро"
+    "customizeTitle": "Настройка QR-кода",
+    "reset": "Сбросить",
+    "sections": {
+      "presets": "Готовые стили",
+      "pattern": "Форма модулей",
+      "corners": "Уголки",
+      "colors": "Цвета",
+      "logo": "Логотип"
+    },
+    "presets": {
+      "classic": "Классика",
+      "rounded": "Скруглённый",
+      "dots": "Точки",
+      "soft": "Мягкий",
+      "bold": "Контрастный"
+    },
+    "patternShapes": {
+      "square": "Квадраты",
+      "dot": "Точки",
+      "rounded": "Скруглённые",
+      "classy": "Изящные",
+      "classy-rounded": "Изящные скруглённые",
+      "extra-rounded": "Сильно скруглённые"
+    },
+    "cornerFrame": "Внешняя рамка",
+    "cornerDot": "Внутренняя точка",
+    "cornerSquareShapes": {
+      "square": "Квадрат",
+      "extra-rounded": "Скруглённая",
+      "dot": "Круг"
+    },
+    "cornerDotShapes": {
+      "square": "Квадрат",
+      "dot": "Круг"
+    },
+    "foreground": "Цвет модулей",
+    "background": "Цвет фона",
+    "useSeparateCornerColors": "Отдельные цвета уголков",
+    "cornerFrameColor": "Цвет рамки",
+    "cornerDotColor": "Цвет точки",
+    "useGradient": "Использовать градиент",
+    "gradientColor1": "Цвет 1",
+    "gradientColor2": "Цвет 2",
+    "gradientType": "Тип градиента",
+    "gradientTypes": {
+      "linear": "Линейный",
+      "radial": "Радиальный"
+    },
+    "gradientRotation": "Поворот",
+    "uploadLogo": "Загрузить логотип",
+    "logoAdded": "Логотип добавлен",
+    "removeLogo": "Удалить логотип",
+    "logoSize": "Размер логотипа"
   },
   "dashboard": {
     "title": "Ваши ссылки",

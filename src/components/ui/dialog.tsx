@@ -1,0 +1,72 @@
+"use client";
+
+import { createPortal } from "react-dom";
+import { useEffect, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
+
+interface DialogProps {
+  open: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  children: ReactNode;
+  /** Доп. классы на карточку диалога (например ширина на desktop) */
+  panelClassName?: string;
+}
+
+// Общий Dialog-примитив (в проекте нет Radix/Headless UI) — отдельная
+// сущность от Popover, не пытаемся сделать один universal-компонент на оба
+// случая: Popover — маленький anchored поповер, Dialog — полноценное modal
+// поверх overlay, на мобилке разворачивается в fullscreen.
+export function Dialog({ open, onClose, title, children, panelClassName = "" }: DialogProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === "string" ? title : undefined}
+        className={`flex h-full w-full flex-col bg-surface sm:h-auto sm:max-h-[90vh] sm:w-auto sm:rounded-2xl sm:border sm:border-surface-border sm:shadow-2xl ${panelClassName}`}
+      >
+        <div className="flex shrink-0 items-center justify-between border-b border-surface-border px-4 py-3 sm:px-6">
+          <h2 className="text-base font-semibold text-foreground">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-background hover:text-foreground cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

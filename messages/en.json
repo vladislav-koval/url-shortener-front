@@ -54,7 +54,59 @@
     "copyError": "Couldn't copy",
     "download": "Download",
     "customize": "Customize QR →",
-    "customizeSoon": "Coming soon"
+    "customizeTitle": "Customize QR code",
+    "reset": "Reset",
+    "sections": {
+      "presets": "Presets",
+      "pattern": "Pattern",
+      "corners": "Corners",
+      "colors": "Colors",
+      "logo": "Logo"
+    },
+    "presets": {
+      "classic": "Classic",
+      "rounded": "Rounded",
+      "dots": "Dots",
+      "soft": "Soft",
+      "bold": "Bold"
+    },
+    "patternShapes": {
+      "square": "Square",
+      "dot": "Dots",
+      "rounded": "Rounded",
+      "classy": "Classy",
+      "classy-rounded": "Classy rounded",
+      "extra-rounded": "Extra rounded"
+    },
+    "cornerFrame": "Outer frame",
+    "cornerDot": "Inner dot",
+    "cornerSquareShapes": {
+      "square": "Square",
+      "extra-rounded": "Rounded",
+      "dot": "Circle"
+    },
+    "cornerDotShapes": {
+      "square": "Square",
+      "dot": "Circle"
+    },
+    "foreground": "Foreground",
+    "background": "Background",
+    "useSeparateCornerColors": "Use separate corner colors",
+    "cornerFrameColor": "Frame color",
+    "cornerDotColor": "Dot color",
+    "useGradient": "Use gradient",
+    "gradientColor1": "Color 1",
+    "gradientColor2": "Color 2",
+    "gradientType": "Gradient type",
+    "gradientTypes": {
+      "linear": "Linear",
+      "radial": "Radial"
+    },
+    "gradientRotation": "Rotation",
+    "uploadLogo": "Upload logo",
+    "logoAdded": "Logo added",
+    "removeLogo": "Remove logo",
+    "logoSize": "Logo size"
   },
   "dashboard": {
     "title": "Your links",
