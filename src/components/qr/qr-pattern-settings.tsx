@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { QrCode } from "@/components/qr/qr-code";
 import { QR_SHAPE_PREVIEW_VALUE } from "@/lib/qr/constants";
@@ -18,6 +19,15 @@ const DOT_SHAPES: QrDotShape[] = [
   "extra-rounded",
 ];
 
+// Шахматная подложка — стандартный индикатор прозрачности (как в
+// Figma/Photoshop), чтобы было видно, что фон QR реально прозрачный.
+const CHECKERBOARD_STYLE: CSSProperties = {
+  backgroundImage:
+    "linear-gradient(45deg, #d1d5db 25%, transparent 25%), linear-gradient(-45deg, #d1d5db 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d1d5db 75%), linear-gradient(-45deg, transparent 75%, #d1d5db 75%)",
+  backgroundSize: "8px 8px",
+  backgroundPosition: "0 0, 0 4px, 4px -4px, -4px 0px",
+};
+
 export function QrPatternSettings({
   options,
   onChange,
@@ -29,7 +39,7 @@ export function QrPatternSettings({
   const value = options.dotShape ?? DEFAULT_QR_OPTIONS.dotShape;
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-3">
       {DOT_SHAPES.map((shape) => (
         <button
           key={shape}
@@ -42,12 +52,23 @@ export function QrPatternSettings({
               : "border-surface-border hover:bg-background"
           }`}
         >
-          <div className="h-12 w-12 overflow-hidden rounded-md bg-white">
-            <QrCode
-              value={QR_SHAPE_PREVIEW_VALUE}
-              options={{ dotShape: shape }}
-              className="h-full w-full"
-            />
+          <div
+            className="relative h-14 w-14 overflow-hidden rounded-md"
+            style={CHECKERBOARD_STYLE}
+          >
+            {/* В масштабе всего QR форма точки неразличима — приближаем к
+                центру (там только модули данных, без finder-паттернов
+                уголков), чтобы саму форму было реально видно. */}
+            <div
+              className="absolute inset-0"
+              style={{ transform: "scale(4.14)", transformOrigin: "center" }}
+            >
+              <QrCode
+                value={QR_SHAPE_PREVIEW_VALUE}
+                options={{ dotShape: shape }}
+                className="h-full w-full"
+              />
+            </div>
           </div>
           <span className="text-center text-[11px] font-medium leading-tight text-foreground">
             {t(`patternShapes.${shape}`)}

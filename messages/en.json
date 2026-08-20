@@ -58,6 +58,7 @@
     "reset": "Reset",
     "sections": {
       "presets": "Presets",
+      "design": "Design",
       "pattern": "Pattern",
       "corners": "Corners",
       "colors": "Colors",

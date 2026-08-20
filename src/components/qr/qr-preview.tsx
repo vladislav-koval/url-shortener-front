@@ -14,7 +14,7 @@ export function QrPreview({
 }) {
   return (
     <div
-      className="flex items-center justify-center rounded-xl border border-surface-border bg-white p-3"
+      className="flex items-center justify-center rounded-xl border border-surface-border bg-white p-1"
       style={{ width: size, height: size }}
     >
       <QrCode value={value} options={options} className="h-full w-full" />

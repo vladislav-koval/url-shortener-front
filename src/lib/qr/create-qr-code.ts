@@ -1,4 +1,8 @@
-import { ErrorCorrectionLevel, QRCodeStyling } from "@liquid-js/qr-code-styling";
+import {
+  ErrorCorrectionLevel,
+  QRCodeStyling,
+} from "@liquid-js/qr-code-styling";
+import { BACKGROUND_MARGIN } from "./constants";
 import { DEFAULT_QR_OPTIONS, type QrGradient, type QrOptions } from "./types";
 
 function toLibraryGradient(gradient: QrGradient) {
@@ -13,8 +17,12 @@ function toLibraryGradient(gradient: QrGradient) {
   };
 }
 
-export function createQrCode(value: string, options: QrOptions = {}): QRCodeStyling {
-  const foregroundColor = options.foregroundColor ?? DEFAULT_QR_OPTIONS.foregroundColor;
+export function createQrCode(
+  value: string,
+  options: QrOptions = {},
+): QRCodeStyling {
+  const foregroundColor =
+    options.foregroundColor ?? DEFAULT_QR_OPTIONS.foregroundColor;
   const hasLogo = Boolean(options.logo?.src);
 
   // Важно: у некоторых полей Options библиотеки (imageOptions, qrOptions)
@@ -28,10 +36,15 @@ export function createQrCode(value: string, options: QrOptions = {}): QRCodeStyl
     dotsOptions: {
       color: foregroundColor,
       type: options.dotShape ?? DEFAULT_QR_OPTIONS.dotShape,
-      ...(options.gradient ? { gradient: toLibraryGradient(options.gradient) } : {}),
+      ...(options.gradient
+        ? { gradient: toLibraryGradient(options.gradient) }
+        : {}),
     },
     backgroundOptions: {
       color: options.backgroundColor ?? DEFAULT_QR_OPTIONS.backgroundColor,
+      // Без отступа модули QR рисуются впритык к краю канваса — своей
+      // quiet zone библиотека не добавляет.
+      margin: BACKGROUND_MARGIN,
     },
     // color не задаём, если пользователь не выбрал отдельный цвет уголка —
     // библиотека сама наследует его от dots (см. комментарий в её типах:
@@ -39,8 +52,11 @@ export function createQrCode(value: string, options: QrOptions = {}): QRCodeStyl
     ...(options.cornerSquareShape || options.cornerSquareColor
       ? {
           cornersSquareOptions: {
-            type: options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape,
-            ...(options.cornerSquareColor ? { color: options.cornerSquareColor } : {}),
+            type:
+              options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape,
+            ...(options.cornerSquareColor
+              ? { color: options.cornerSquareColor }
+              : {}),
           },
         }
       : {}),
@@ -48,7 +64,9 @@ export function createQrCode(value: string, options: QrOptions = {}): QRCodeStyl
       ? {
           cornersDotOptions: {
             type: options.cornerDotShape ?? DEFAULT_QR_OPTIONS.cornerDotShape,
-            ...(options.cornerDotColor ? { color: options.cornerDotColor } : {}),
+            ...(options.cornerDotColor
+              ? { color: options.cornerDotColor }
+              : {}),
           },
         }
       : {}),
@@ -59,8 +77,12 @@ export function createQrCode(value: string, options: QrOptions = {}): QRCodeStyl
           qrOptions: { errorCorrectionLevel: ErrorCorrectionLevel.H },
           image: options.logo!.src,
           imageOptions: {
-            ...(options.logo!.size !== undefined ? { imageSize: options.logo!.size } : {}),
-            ...(options.logo!.margin !== undefined ? { margin: options.logo!.margin } : {}),
+            ...(options.logo!.size !== undefined
+              ? { imageSize: options.logo!.size }
+              : {}),
+            ...(options.logo!.margin !== undefined
+              ? { margin: options.logo!.margin }
+              : {}),
           },
         }
       : {}),

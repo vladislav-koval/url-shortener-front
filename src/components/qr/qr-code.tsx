@@ -1,8 +1,33 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { createQrCode } from "@/lib/qr/create-qr-code";
 import type { QrOptions } from "@/lib/qr/types";
+
+// @liquid-js/qr-code-styling зашивает одни и те же id у <clipPath>/градиентов
+// (mask-background-color, mask-dot-color и т.д.) в каждый рендер. id в SVG
+// уникален в рамках всего документа, а не одного <svg> — если на странице
+// несколько QR одновременно (пресеты/пикеры форм), их url(#id)-ссылки могут
+// резолвиться в чужой (первый в DOM) элемент с тем же id. Поэтому здесь
+// после вставки все id переименовываются в уникальные для инстанса.
+function uniquifySvgIds(svg: SVGElement, suffix: string) {
+  const idMap = new Map<string, string>();
+  svg.querySelectorAll("[id]").forEach((el) => {
+    const oldId = el.id;
+    const newId = `${oldId}-${suffix}`;
+    idMap.set(oldId, newId);
+    el.id = newId;
+  });
+
+  const urlRefRe = /^url\(#([^)]+)\)$/;
+  svg.querySelectorAll("*").forEach((el) => {
+    for (const attr of Array.from(el.attributes)) {
+      const match = urlRefRe.exec(attr.value);
+      const newId = match && idMap.get(match[1]);
+      if (newId) el.setAttribute(attr.name, `url(#${newId})`);
+    }
+  });
+}
 
 // Базовый рендерер QR — работает с произвольной строкой, ничего не знает
 // про короткие ссылки. Рисует в DOM через @liquid-js/qr-code-styling,
@@ -17,6 +42,7 @@ export function QrCode({
   className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const instanceId = useId();
 
   useEffect(() => {
     const container = containerRef.current;
@@ -25,16 +51,19 @@ export function QrCode({
     const qrCode = createQrCode(value, options);
     qrCode.append(container);
 
-    // Внутренний рендер фиксированного размера (QR_RENDER_SIZE) — тянем
-    // SVG на весь контейнер, реальный визуальный размер задаёт CSS снаружи.
     const svg = container.querySelector("svg");
-    svg?.setAttribute("width", "100%");
-    svg?.setAttribute("height", "100%");
+    if (svg) {
+      uniquifySvgIds(svg, instanceId.replace(/[^a-zA-Z0-9]/g, ""));
+      // Внутренний рендер фиксированного размера — тянем SVG на весь
+      // контейнер, реальный визуальный размер задаёт CSS снаружи.
+      svg.setAttribute("width", "100%");
+      svg.setAttribute("height", "100%");
+    }
 
     return () => {
       container.replaceChildren();
     };
-  }, [value, options]);
+  }, [value, options, instanceId]);
 
   return <div ref={containerRef} className={className} />;
 }

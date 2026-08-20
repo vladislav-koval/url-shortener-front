@@ -2,3 +2,7 @@
 // не настоящий URL пользователя: даёт стабильный, компактный QR-паттерн
 // независимо от длины реальной ссылки.
 export const QR_SHAPE_PREVIEW_VALUE = "https://tiniq.cc";
+
+// Библиотека сама не добавляет quiet zone — без отступа модули рисуются
+// впритык к краю фона. Значение в «блоках» QR (см. backgroundOptions.margin).
+export const BACKGROUND_MARGIN = 2;
