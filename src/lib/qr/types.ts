@@ -2,17 +2,59 @@
 // именами, а не напрямую с типами @liquid-js/qr-code-styling, чтобы при
 // смене библиотеки поменялся только create-qr-code.ts, а не все компоненты.
 
+// Полный набор форм модулей/уголков — всё, что умеет
+// @liquid-js/qr-code-styling (DotType/CornerSquareType/CornerDotType),
+// значения-строки совпадают буква в букву с библиотечными enum'ами.
 export type QrDotShape =
   | "square"
   | "dot"
+  | "random-dot"
   | "rounded"
+  | "extra-rounded"
+  | "vertical-line"
+  | "horizontal-line"
   | "classy"
   | "classy-rounded"
-  | "extra-rounded";
+  | "small-square"
+  | "tiny-square"
+  | "diamond"
+  | "wave"
+  | "heart"
+  | "star"
+  | "weave"
+  | "pentagon"
+  | "hexagon"
+  | "octagon"
+  | "circuit"
+  | "zebra-horizontal"
+  | "zebra-vertical"
+  | "blocks-horizontal"
+  | "blocks-vertical"
+  | "blobs"
+  | "soft";
 
-export type QrCornerSquareShape = "square" | "dot" | "extra-rounded";
+export type QrCornerSquareShape =
+  | "square"
+  | "dot"
+  | "extra-rounded"
+  | "classy"
+  | "inpoint"
+  | "outpoint"
+  | "center-circle";
 
-export type QrCornerDotShape = "square" | "dot";
+export type QrCornerDotShape =
+  | "square"
+  | "dot"
+  | "heart"
+  | "extra-rounded"
+  | "classy"
+  | "inpoint"
+  | "outpoint"
+  | "star"
+  | "pentagon"
+  | "hexagon"
+  | "octagon"
+  | "diamond";
 
 export type QrGradientType = "linear" | "radial";
 

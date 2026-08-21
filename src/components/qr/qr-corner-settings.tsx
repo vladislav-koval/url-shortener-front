@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { QrCode } from "@/components/qr/qr-code";
+import { QR_SHAPE_PREVIEW_VALUE } from "@/lib/qr/constants";
 import {
   DEFAULT_QR_OPTIONS,
   type QrCornerDotShape,
@@ -9,25 +10,71 @@ import {
   type QrOptions,
 } from "@/lib/qr/types";
 
-const CORNER_SQUARE_SHAPES: QrCornerSquareShape[] = ["square", "extra-rounded", "dot"];
-const CORNER_DOT_SHAPES: QrCornerDotShape[] = ["square", "dot"];
+const CORNER_SQUARE_SHAPES: QrCornerSquareShape[] = [
+  "square",
+  "dot",
+  "extra-rounded",
+  "classy",
+  "inpoint",
+  "outpoint",
+  "center-circle",
+];
 
-const RADIUS: Record<string, string> = {
-  square: "0px",
-  "extra-rounded": "10px",
-  dot: "9999px",
-};
+const CORNER_DOT_SHAPES: QrCornerDotShape[] = [
+  "square",
+  "dot",
+  "heart",
+  "extra-rounded",
+  "classy",
+  "inpoint",
+  "outpoint",
+  "star",
+  "pentagon",
+  "hexagon",
+  "octagon",
+  "diamond",
+];
+
+// Форма уголка (finder pattern) сложная — звёзды/сердца/многоугольники
+// border-radius'ом не нарисовать, поэтому вместо CSS-заглушки берём
+// настоящий мини-QR и зумимся ровно в finder pattern верхнего левого угла:
+// при отступе фона в 2 блока (см. BACKGROUND_MARGIN) и дефолтном размере
+// модуля 10px он всегда занимает [20,20]-[90,90] в native-координатах SVG
+// (проверено на живом рендере) — независимо от длины QR_SHAPE_PREVIEW_VALUE.
+const CROP_SCALE = 4.14;
+const CROP_ORIGIN = "5.09px 5.09px";
+
+function CornerCrop({
+  options,
+}: {
+  options: QrOptions;
+}) {
+  return (
+    <div className="relative h-14 w-14 overflow-hidden rounded-md bg-white">
+      <div
+        className="absolute inset-0"
+        style={{ transform: `scale(${CROP_SCALE})`, transformOrigin: CROP_ORIGIN }}
+      >
+        <QrCode
+          value={QR_SHAPE_PREVIEW_VALUE}
+          options={options}
+          className="h-full w-full"
+        />
+      </div>
+    </div>
+  );
+}
 
 function ShapeOption({
   active,
   label,
   onClick,
-  children,
+  options,
 }: {
   active: boolean;
   label: string;
   onClick: () => void;
-  children: ReactNode;
+  options: QrOptions;
 }) {
   return (
     <button
@@ -40,7 +87,7 @@ function ShapeOption({
           : "border-card-border bg-card-surface hover:border-card-border-hover hover:bg-card-hover"
       }`}
     >
-      <div className="flex h-12 w-12 items-center justify-center">{children}</div>
+      <CornerCrop options={options} />
       <span className="text-center text-[11px] font-medium leading-tight text-foreground">
         {label}
       </span>
@@ -51,7 +98,9 @@ function ShapeOption({
 // Корневой уголок QR (finder pattern) состоит из двух отдельно
 // настраиваемых частей — рамки снаружи и точки внутри. Показываем это
 // как два подписанных блока, а не единый список — чтобы было явно видно,
-// какую именно часть меняет каждый выбор.
+// какую именно часть меняет каждый выбор. В превью каждой опции вторая
+// часть держится на дефолтном "square", чтобы менялась только та форма,
+// которую показывает конкретный свотч.
 export function QrCornerSettings({
   options,
   onChange,
@@ -60,13 +109,16 @@ export function QrCornerSettings({
   onChange: (patch: Partial<QrOptions>) => void;
 }) {
   const t = useTranslations("qr");
-  const squareValue = options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape;
+  const squareValue =
+    options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape;
   const dotValue = options.cornerDotShape ?? DEFAULT_QR_OPTIONS.cornerDotShape;
 
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="mb-2 text-xs font-medium text-muted">{t("cornerFrame")}</p>
+        <p className="mb-2 text-xs font-medium text-muted">
+          {t("cornerFrame")}
+        </p>
         <div className="grid grid-cols-3 gap-2">
           {CORNER_SQUARE_SHAPES.map((shape) => (
             <ShapeOption
@@ -74,12 +126,8 @@ export function QrCornerSettings({
               active={squareValue === shape}
               label={t(`cornerSquareShapes.${shape}`)}
               onClick={() => onChange({ cornerSquareShape: shape })}
-            >
-              <div
-                className="h-9 w-9 border-[3px] border-foreground"
-                style={{ borderRadius: RADIUS[shape] }}
-              />
-            </ShapeOption>
+              options={{ cornerSquareShape: shape, cornerDotShape: "square" }}
+            />
           ))}
         </div>
       </div>
@@ -93,9 +141,8 @@ export function QrCornerSettings({
               active={dotValue === shape}
               label={t(`cornerDotShapes.${shape}`)}
               onClick={() => onChange({ cornerDotShape: shape })}
-            >
-              <div className="h-5 w-5 bg-foreground" style={{ borderRadius: RADIUS[shape] }} />
-            </ShapeOption>
+              options={{ cornerSquareShape: "square", cornerDotShape: shape }}
+            />
           ))}
         </div>
       </div>
