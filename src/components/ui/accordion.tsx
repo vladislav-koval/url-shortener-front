@@ -21,18 +21,35 @@ export function AccordionItem({
   title,
   defaultOpen = false,
   children,
+  open: controlledOpen,
+  onToggle,
 }: {
   title: ReactNode;
   defaultOpen?: boolean;
   children: ReactNode;
+  // Управляемый режим (open+onToggle заданы снаружи) — для групп с общей
+  // координацией открытости, например exclusive-группа в QrDesignSettings.
+  // Без них компонент ведёт себя как раньше — сам держит своё состояние.
+  open?: boolean;
+  onToggle?: () => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : internalOpen;
+
+  const toggle = () => {
+    if (isControlled) {
+      onToggle?.();
+    } else {
+      setInternalOpen((v) => !v);
+    }
+  };
 
   return (
     <div>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         aria-expanded={open}
         className="flex w-full items-center justify-between px-4 py-3 text-left cursor-pointer"
       >

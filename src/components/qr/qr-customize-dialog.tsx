@@ -32,7 +32,7 @@ export function QrCustomizeDialog({
       open={open}
       onClose={onClose}
       title={t("customizeTitle")}
-      panelClassName="sm:w-full sm:max-w-3xl"
+      panelClassName="sm:w-full sm:max-w-5xl"
       footer={
         <div className="flex flex-col-reverse items-stretch gap-3 border-t border-surface-border bg-dialog-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <button

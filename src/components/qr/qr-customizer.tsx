@@ -6,8 +6,7 @@ import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { QrPreview } from "@/components/qr/qr-preview";
 import { QrContrastWarning } from "@/components/qr/qr-contrast-warning";
 import { QrPresetSelector } from "@/components/qr/qr-preset-selector";
-import { QrPatternSettings } from "@/components/qr/qr-pattern-settings";
-import { QrCornerSettings } from "@/components/qr/qr-corner-settings";
+import { QrDesignSettings } from "@/components/qr/qr-design-settings";
 import { QrColorSettings } from "@/components/qr/qr-color-settings";
 import { QrLogoSettings } from "@/components/qr/qr-logo-settings";
 import type { QrOptions } from "@/lib/qr/types";
@@ -74,21 +73,8 @@ export function QrCustomizer({
         </Section>
 
         <Accordion>
-          <AccordionItem title={t("sections.design")} defaultOpen>
-            <div className="flex flex-col gap-5">
-              <div>
-                <p className="mb-2 text-xs font-semibold text-muted">
-                  {t("sections.pattern")}
-                </p>
-                <QrPatternSettings options={options} onChange={handleChange} />
-              </div>
-              <div>
-                <p className="mb-2 text-xs font-semibold text-muted">
-                  {t("sections.corners")}
-                </p>
-                <QrCornerSettings options={options} onChange={handleChange} />
-              </div>
-            </div>
+          <AccordionItem title={t("sections.design")}>
+            <QrDesignSettings options={options} onChange={handleChange} />
           </AccordionItem>
           <AccordionItem title={t("sections.colors")}>
             <QrColorSettings options={options} onChange={handleChange} />

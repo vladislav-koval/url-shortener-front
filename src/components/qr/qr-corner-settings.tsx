@@ -119,16 +119,15 @@ const DOT_PREVIEW_OPTIONS: Record<
 const CROP_SCALE = 4.14;
 const CROP_ORIGIN = "5.09px 5.09px";
 
-function CornerCrop({
-  options,
-}: {
-  options: QrOptions;
-}) {
+function CornerCrop({ options }: { options: QrOptions }) {
   return (
     <div className="relative h-14 w-14 overflow-hidden rounded-md bg-white">
       <div
         className="absolute inset-0"
-        style={{ transform: `scale(${CROP_SCALE})`, transformOrigin: CROP_ORIGIN }}
+        style={{
+          transform: `scale(${CROP_SCALE})`,
+          transformOrigin: CROP_ORIGIN,
+        }}
       >
         <QrCode
           value={QR_SHAPE_PREVIEW_VALUE}
@@ -171,12 +170,12 @@ function ShapeOption({
 }
 
 // Корневой уголок QR (finder pattern) состоит из двух отдельно
-// настраиваемых частей — рамки снаружи и точки внутри. Показываем это
-// как два подписанных блока, а не единый список — чтобы было явно видно,
-// какую именно часть меняет каждый выбор. В превью каждой опции вторая
-// часть держится на дефолтном "square", чтобы менялась только та форма,
-// которую показывает конкретный свотч.
-export function QrCornerSettings({
+// настраиваемых частей — рамки снаружи и точки внутри. Каждая часть теперь
+// свой accordion-раздел (см. QrDesignSettings), поэтому они отрисовываются
+// двумя отдельными компонентами, а не единым блоком с двумя подписями.
+// В превью каждой опции вторая часть держится на дефолтном "square", чтобы
+// менялась только та форма, которую показывает конкретный свотч.
+export function QrCornerSquareSettings({
   options,
   onChange,
 }: {
@@ -186,41 +185,43 @@ export function QrCornerSettings({
   const t = useTranslations("qr");
   const squareValue =
     options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape;
+
+  return (
+    <div className="grid grid-cols-3 gap-2 lg:grid-cols-5">
+      {CORNER_SQUARE_SHAPES.map((shape) => (
+        <ShapeOption
+          key={shape}
+          active={squareValue === shape}
+          label={t(`cornerSquareShapes.${shape}`)}
+          onClick={() => onChange({ cornerSquareShape: shape })}
+          options={SQUARE_PREVIEW_OPTIONS[shape]}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function QrCornerDotSettings({
+  options,
+  onChange,
+}: {
+  options: QrOptions;
+  onChange: (patch: Partial<QrOptions>) => void;
+}) {
+  const t = useTranslations("qr");
   const dotValue = options.cornerDotShape ?? DEFAULT_QR_OPTIONS.cornerDotShape;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <p className="mb-2 text-xs font-medium text-muted">
-          {t("cornerFrame")}
-        </p>
-        <div className="grid grid-cols-3 gap-2">
-          {CORNER_SQUARE_SHAPES.map((shape) => (
-            <ShapeOption
-              key={shape}
-              active={squareValue === shape}
-              label={t(`cornerSquareShapes.${shape}`)}
-              onClick={() => onChange({ cornerSquareShape: shape })}
-              options={SQUARE_PREVIEW_OPTIONS[shape]}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <p className="mb-2 text-xs font-medium text-muted">{t("cornerDot")}</p>
-        <div className="grid grid-cols-3 gap-2">
-          {CORNER_DOT_SHAPES.map((shape) => (
-            <ShapeOption
-              key={shape}
-              active={dotValue === shape}
-              label={t(`cornerDotShapes.${shape}`)}
-              onClick={() => onChange({ cornerDotShape: shape })}
-              options={DOT_PREVIEW_OPTIONS[shape]}
-            />
-          ))}
-        </div>
-      </div>
+    <div className="grid grid-cols-3 gap-2 lg:grid-cols-5">
+      {CORNER_DOT_SHAPES.map((shape) => (
+        <ShapeOption
+          key={shape}
+          active={dotValue === shape}
+          label={t(`cornerDotShapes.${shape}`)}
+          onClick={() => onChange({ cornerDotShape: shape })}
+          options={DOT_PREVIEW_OPTIONS[shape]}
+        />
+      ))}
     </div>
   );
 }
