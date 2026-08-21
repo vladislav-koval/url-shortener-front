@@ -14,7 +14,15 @@ import {
 // библиотеки: type?: `${CornerSquareType | DotType}`), а не только свой
 // узкий corner-specific enum — поэтому тут полный список, как и у
 // DOT_SHAPES в qr-pattern-settings.tsx, а не только 7/12 "родных" значений.
-const CORNER_SQUARE_SHAPES: QrCornerSquareShape[] = [
+// "soft" сюда не входит — в уголке (один большой элемент, а не мозаика
+// мелких плиток) рендерится идентично "blobs" (проверено на живом SVG:
+// одинаковый d="M 20 23.57..." у обоих), так что это чистый дубль.
+//
+// as const satisfies (а не : QrCornerSquareShape[]) — чтобы shape внутри
+// .map() ниже вывелся как узкий литеральный тип ровно значений массива,
+// а не весь широкий QrCornerSquareShape — иначе t(`cornerSquareShapes.${shape}`)
+// не тайпчекается против messages/*.json, где ключей меньше, чем в типе.
+const CORNER_SQUARE_SHAPES = [
   "square",
   "dot",
   "random-dot",
@@ -40,13 +48,12 @@ const CORNER_SQUARE_SHAPES: QrCornerSquareShape[] = [
   "blocks-horizontal",
   "blocks-vertical",
   "blobs",
-  "soft",
   "inpoint",
   "outpoint",
   "center-circle",
-];
+] as const satisfies QrCornerSquareShape[];
 
-const CORNER_DOT_SHAPES: QrCornerDotShape[] = [
+const CORNER_DOT_SHAPES = [
   "square",
   "dot",
   "random-dot",
@@ -72,10 +79,9 @@ const CORNER_DOT_SHAPES: QrCornerDotShape[] = [
   "blocks-horizontal",
   "blocks-vertical",
   "blobs",
-  "soft",
   "inpoint",
   "outpoint",
-];
+] as const satisfies QrCornerDotShape[];
 
 // Форма уголка (finder pattern) сложная — звёзды/сердца/многоугольники
 // border-radius'ом не нарисовать, поэтому вместо CSS-заглушки берём

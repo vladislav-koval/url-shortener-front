@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ColorField } from "@/components/ui/color-field";
+import { QR_LIVE_EDIT_THROTTLE_MS } from "@/lib/qr/constants";
 import { DEFAULT_QR_OPTIONS, type QrGradientType, type QrOptions } from "@/lib/qr/types";
+import { useThrottledCallback } from "@/lib/use-throttled-callback";
 
 const GRADIENT_TYPES: QrGradientType[] = ["linear", "radial"];
 
@@ -21,6 +24,36 @@ export function QrColorSettings({
   const background = options.backgroundColor ?? DEFAULT_QR_OPTIONS.backgroundColor ?? "#ffffff";
   const useSeparateCornerColors = Boolean(options.cornerSquareColor || options.cornerDotColor);
   const gradient = options.gradient;
+
+  // Слайдер поворота — тот же паттерн, что и ColorField: ползунок двигаем
+  // сразу (локальный state), а тяжёлую перегенерацию QR — throttle. Без
+  // этого при отпущенном ползунке значение может откатиться назад из-за
+  // задержанного trailing-вызова throttle поверх более свежего значения.
+  const [rotation, setRotation] = useState(gradient?.rotation ?? 0);
+  const lastEmittedRotationRef = useRef<number | null>(null);
+
+  const throttledRotationChangeRef = useThrottledCallback((next: number) => {
+    lastEmittedRotationRef.current = next;
+    onChange({ gradient: gradient ? { ...gradient, rotation: next } : undefined });
+  }, QR_LIVE_EDIT_THROTTLE_MS);
+
+  useEffect(() => {
+    const externalRotation = gradient?.rotation ?? 0;
+
+    if (externalRotation === lastEmittedRotationRef.current) {
+      lastEmittedRotationRef.current = null;
+      return;
+    }
+
+    lastEmittedRotationRef.current = null;
+    throttledRotationChangeRef.current?.cancel();
+    setRotation(externalRotation);
+  }, [gradient?.rotation, throttledRotationChangeRef]);
+
+  const handleRotationChange = (next: number) => {
+    setRotation(next);
+    throttledRotationChangeRef.current?.(next);
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -124,16 +157,14 @@ export function QrColorSettings({
             {gradient.type === "linear" && (
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-muted">
-                  {t("gradientRotation")}: {gradient.rotation ?? 0}°
+                  {t("gradientRotation")}: {rotation}°
                 </span>
                 <input
                   type="range"
                   min={0}
                   max={360}
-                  value={gradient.rotation ?? 0}
-                  onChange={(e) =>
-                    onChange({ gradient: { ...gradient, rotation: Number(e.target.value) } })
-                  }
+                  value={rotation}
+                  onChange={(e) => handleRotationChange(Number(e.target.value))}
                   className="cursor-pointer accent-accent"
                 />
               </label>

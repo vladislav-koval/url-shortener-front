@@ -127,7 +127,6 @@
       "blocks-horizontal": "Blocks (horiz.)",
       "blocks-vertical": "Blocks (vert.)",
       "blobs": "Blobs",
-      "soft": "Soft",
       "inpoint": "Inpoint",
       "outpoint": "Outpoint",
       "center-circle": "Center circle"
@@ -158,7 +157,6 @@
       "blocks-horizontal": "Blocks (horiz.)",
       "blocks-vertical": "Blocks (vert.)",
       "blobs": "Blobs",
-      "soft": "Soft",
       "inpoint": "Inpoint",
       "outpoint": "Outpoint"
     },

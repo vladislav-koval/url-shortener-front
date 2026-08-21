@@ -127,7 +127,6 @@
       "blocks-horizontal": "Блоки (гориз.)",
       "blocks-vertical": "Блоки (верт.)",
       "blobs": "Кляксы",
-      "soft": "Мягкая",
       "inpoint": "Вогнутая",
       "outpoint": "Выпуклая",
       "center-circle": "Круг в центре"
@@ -158,7 +157,6 @@
       "blocks-horizontal": "Блоки (гориз.)",
       "blocks-vertical": "Блоки (верт.)",
       "blobs": "Кляксы",
-      "soft": "Мягкая",
       "inpoint": "Вогнутая",
       "outpoint": "Выпуклая"
     },

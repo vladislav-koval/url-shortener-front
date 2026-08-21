@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HexColorInput, HexColorPicker } from "react-colorful";
-import throttle from "lodash/throttle";
 import { Popover } from "@/components/ui/popover";
+import { useThrottledCallback } from "@/lib/use-throttled-callback";
+import { QR_LIVE_EDIT_THROTTLE_MS } from "@/lib/qr/constants";
 
-const THROTTLE_MS = 150;
 const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 type ColorFieldProps = {
@@ -25,32 +25,15 @@ export function ColorField({
 
   const onChangeRef = useRef(onChange);
   const lastEmittedRef = useRef<string | null>(null);
-  const throttledChangeRef = useRef<ReturnType<typeof throttle> | null>(null);
 
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
 
-  useEffect(() => {
-    const throttled = throttle(
-      (next: string) => {
-        lastEmittedRef.current = next;
-        onChangeRef.current(next);
-      },
-      THROTTLE_MS,
-      {
-        leading: true,
-        trailing: true,
-      },
-    );
-
-    throttledChangeRef.current = throttled;
-
-    return () => {
-      throttled.cancel();
-      throttledChangeRef.current = null;
-    };
-  }, []);
+  const throttledChangeRef = useThrottledCallback((next: string) => {
+    lastEmittedRef.current = next;
+    onChangeRef.current(next);
+  }, QR_LIVE_EDIT_THROTTLE_MS);
 
   // Синхронизация с value снаружи:
   // preset, reset и т.д.
@@ -67,7 +50,7 @@ export function ColorField({
     lastEmittedRef.current = null;
     throttledChangeRef.current?.cancel();
     setColor(value);
-  }, [value]);
+  }, [value, throttledChangeRef]);
 
   const handlePickerChange = (next: string) => {
     // Picker визуально обновляем сразу.

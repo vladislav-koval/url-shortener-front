@@ -6,3 +6,10 @@ export const QR_SHAPE_PREVIEW_VALUE = "https://tiniq.cc";
 // Библиотека сама не добавляет quiet zone — без отступа модули рисуются
 // впритык к краю фона. Значение в «блоках» QR (см. backgroundOptions.margin).
 export const BACKGROUND_MARGIN = 2;
+
+// Общий троттлинг для live-редактирования QR (перетаскивание color picker,
+// слайдера поворота градиента и т.п.) — каждое изменение перегенерирует
+// весь QR (дорого), поэтому continuous-drag инпуты троттлятся одинаково.
+// Один источник правды, чтобы разные контролы не жили с рассинхронными
+// по ощущениям задержками.
+export const QR_LIVE_EDIT_THROTTLE_MS = 500;
