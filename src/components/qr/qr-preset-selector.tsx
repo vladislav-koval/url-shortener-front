@@ -3,7 +3,28 @@
 import { useTranslations } from "next-intl";
 import { QrCode } from "@/components/qr/qr-code";
 import { QR_PRESETS } from "@/lib/qr/presets";
-import type { QrOptions } from "@/lib/qr/types";
+import { DEFAULT_QR_OPTIONS, type QrOptions } from "@/lib/qr/types";
+
+// Превью пресета зафиксировано на дефолтных цветах и считается один раз на
+// уровне модуля — не реагирует вообще ни на что (ни на live-цвет, ни на
+// градиент/лого/цвета уголков), рисуется один раз при монтировании и
+// больше никогда. Тот же приём, что и у PREVIEW_OPTIONS в
+// qr-pattern-settings.tsx / SQUARE_PREVIEW_OPTIONS в qr-corner-settings.tsx.
+// Дальнейший план по производительности этих превью (замена на статичный
+// SVG-спрайт вместо живой генерации через библиотеку) — см. память проекта.
+const PRESET_PREVIEW_OPTIONS: Record<(typeof QR_PRESETS)[number]["id"], QrOptions> =
+  Object.fromEntries(
+    QR_PRESETS.map((preset) => [
+      preset.id,
+      {
+        foregroundColor: DEFAULT_QR_OPTIONS.foregroundColor,
+        backgroundColor: DEFAULT_QR_OPTIONS.backgroundColor,
+        dotShape: preset.dotShape,
+        cornerSquareShape: preset.cornerSquareShape,
+        cornerDotShape: preset.cornerDotShape,
+      },
+    ]),
+  ) as Record<(typeof QR_PRESETS)[number]["id"], QrOptions>;
 
 // Пресет трогает только форму (dots/corners) — заданные пользователем
 // цвета не сбрасываются, это не отдельный "режим", а просто быстрый старт.
@@ -47,13 +68,7 @@ export function QrPresetSelector({
             <div className="h-14 w-14 overflow-hidden rounded-md bg-white">
               <QrCode
                 value={value}
-                options={{
-                  foregroundColor: options.foregroundColor,
-                  backgroundColor: options.backgroundColor,
-                  dotShape: preset.dotShape,
-                  cornerSquareShape: preset.cornerSquareShape,
-                  cornerDotShape: preset.cornerDotShape,
-                }}
+                options={PRESET_PREVIEW_OPTIONS[preset.id]}
                 className="h-full w-full"
               />
             </div>

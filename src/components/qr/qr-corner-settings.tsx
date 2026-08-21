@@ -83,6 +83,33 @@ const CORNER_DOT_SHAPES = [
   "outpoint",
 ] as const satisfies QrCornerDotShape[];
 
+// Считаем один раз на уровне модуля, а не options={{...}} инлайном в JSX —
+// см. аналогичный комментарий в qr-pattern-settings.tsx: инлайн-объект
+// создавался бы заново на каждый ре-рендер родителя (при любом изменении
+// live-цвета/градиента выше по дереву), а QrCode следит за options по
+// ссылке в зависимостях useEffect — новый объект каждый раз означал
+// полную пересборку SVG у всех 19 мини-превью уголков на каждый чих
+// несвязанного цвета.
+const SQUARE_PREVIEW_OPTIONS: Record<
+  (typeof CORNER_SQUARE_SHAPES)[number],
+  QrOptions
+> = Object.fromEntries(
+  CORNER_SQUARE_SHAPES.map((shape) => [
+    shape,
+    { cornerSquareShape: shape, cornerDotShape: "square" },
+  ]),
+) as Record<(typeof CORNER_SQUARE_SHAPES)[number], QrOptions>;
+
+const DOT_PREVIEW_OPTIONS: Record<
+  (typeof CORNER_DOT_SHAPES)[number],
+  QrOptions
+> = Object.fromEntries(
+  CORNER_DOT_SHAPES.map((shape) => [
+    shape,
+    { cornerSquareShape: "square", cornerDotShape: shape },
+  ]),
+) as Record<(typeof CORNER_DOT_SHAPES)[number], QrOptions>;
+
 // Форма уголка (finder pattern) сложная — звёзды/сердца/многоугольники
 // border-radius'ом не нарисовать, поэтому вместо CSS-заглушки берём
 // настоящий мини-QR и зумимся ровно в finder pattern верхнего левого угла:
@@ -174,7 +201,7 @@ export function QrCornerSettings({
               active={squareValue === shape}
               label={t(`cornerSquareShapes.${shape}`)}
               onClick={() => onChange({ cornerSquareShape: shape })}
-              options={{ cornerSquareShape: shape, cornerDotShape: "square" }}
+              options={SQUARE_PREVIEW_OPTIONS[shape]}
             />
           ))}
         </div>
@@ -189,7 +216,7 @@ export function QrCornerSettings({
               active={dotValue === shape}
               label={t(`cornerDotShapes.${shape}`)}
               onClick={() => onChange({ cornerDotShape: shape })}
-              options={{ cornerSquareShape: "square", cornerDotShape: shape }}
+              options={DOT_PREVIEW_OPTIONS[shape]}
             />
           ))}
         </div>

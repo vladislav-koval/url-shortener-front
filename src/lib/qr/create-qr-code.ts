@@ -17,10 +17,13 @@ function toLibraryGradient(gradient: QrGradient) {
   };
 }
 
-export function createQrCode(
+// Вынесено из createQrCode отдельно, чтобы то же самое можно было отдать
+// и в new QRCodeStyling(...) (первое построение), и в qrCode.update(...)
+// (обновление существующего инстанса без пере-энкода — см. qr-code.tsx).
+export function buildLibraryOptions(
   value: string,
   options: QrOptions = {},
-): QRCodeStyling {
+) {
   const foregroundColor =
     options.foregroundColor ?? DEFAULT_QR_OPTIONS.foregroundColor;
   const hasLogo = Boolean(options.logo?.src);
@@ -31,7 +34,7 @@ export function createQrCode(
   // дефолт целиком и роняет рендер (например imageOptions.imageSize).
   // Поэтому ниже такие ключи добавляются только через spread, а не через
   // тернарник с `: undefined`.
-  return new QRCodeStyling({
+  return {
     data: value,
     dotsOptions: {
       color: foregroundColor,
@@ -82,5 +85,12 @@ export function createQrCode(
           },
         }
       : {}),
-  });
+  };
+}
+
+export function createQrCode(
+  value: string,
+  options: QrOptions = {},
+): QRCodeStyling {
+  return new QRCodeStyling(buildLibraryOptions(value, options));
 }

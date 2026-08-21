@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { createQrCode } from "@/lib/qr/create-qr-code";
+import type { QRCodeStyling } from "@liquid-js/qr-code-styling";
+import { buildLibraryOptions, createQrCode } from "@/lib/qr/create-qr-code";
 import type { QrOptions } from "@/lib/qr/types";
 
 // @liquid-js/qr-code-styling зашивает одни и те же id у <clipPath>/градиентов
@@ -29,9 +30,26 @@ function uniquifySvgIds(svg: SVGElement, suffix: string) {
   });
 }
 
+function finalizeSvg(container: HTMLElement, suffix: string) {
+  const svg = container.querySelector("svg");
+  if (svg) {
+    uniquifySvgIds(svg, suffix);
+    // Внутренний рендер фиксированного размера — тянем SVG на весь
+    // контейнер, реальный визуальный размер задаёт CSS снаружи.
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+  }
+}
+
 // Базовый рендерер QR — работает с произвольной строкой, ничего не знает
 // про короткие ссылки. Рисует в DOM через @liquid-js/qr-code-styling,
 // вся работа с самой библиотекой изолирована в lib/qr/create-qr-code.
+//
+// Инстанс QRCodeStyling переиспользуется между рендерами (не пересоздаётся
+// каждый раз): пока value не меняется, повторные изменения options идут
+// через qrCode.update(...) вместо new QRCodeStyling(...) + append — это
+// пропускает повторное кодирование QR (Рид-Соломон, матрица модулей),
+// которое не зависит от стилизации/цвета.
 export function QrCode({
   value,
   options,
@@ -43,27 +61,40 @@ export function QrCode({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const instanceId = useId();
+  const suffix = instanceId.replace(/[^a-zA-Z0-9]/g, "");
+
+  const qrCodeRef = useRef<QRCodeStyling | null>(null);
+  const lastValueRef = useRef<string | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const qrCode = createQrCode(value, options);
-    qrCode.append(container);
-
-    const svg = container.querySelector("svg");
-    if (svg) {
-      uniquifySvgIds(svg, instanceId.replace(/[^a-zA-Z0-9]/g, ""));
-      // Внутренний рендер фиксированного размера — тянем SVG на весь
-      // контейнер, реальный визуальный размер задаёт CSS снаружи.
-      svg.setAttribute("width", "100%");
-      svg.setAttribute("height", "100%");
-    }
-
-    return () => {
+    if (qrCodeRef.current && lastValueRef.current === value) {
+      qrCodeRef.current.update(buildLibraryOptions(value, options));
+      finalizeSvg(container, suffix);
+    } else {
+      // Пере-создаём с нуля (value сменился, или это первый рендер) —
+      // чистим контейнер сами: раньше это делал cleanup эффекта на каждый
+      // деп, но теперь cleanup убран из этого эффекта (иначе update()
+      // тоже сносил бы container перед каждым патчем).
       container.replaceChildren();
+      const qrCode = createQrCode(value, options);
+      qrCode.append(container);
+      qrCodeRef.current = qrCode;
+      lastValueRef.current = value;
+      finalizeSvg(container, suffix);
+    }
+  }, [value, options, suffix]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    return () => {
+      container?.replaceChildren();
+      qrCodeRef.current = null;
+      lastValueRef.current = null;
     };
-  }, [value, options, instanceId]);
+  }, []);
 
   return <div ref={containerRef} className={className} />;
 }

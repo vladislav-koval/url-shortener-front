@@ -39,6 +39,16 @@ const DOT_SHAPES: QrDotShape[] = [
   "soft",
 ];
 
+// Считаем один раз на уровне модуля, а не `options={{ dotShape: shape }}"
+// инлайном в JSX — инлайн создавал бы новый объект на каждый ре-рендер
+// родителя (при любом изменении live-цвета/градиента выше), а QrCode
+// следит за options по ссылке в зависимостях useEffect — новый объект
+// каждый раз означал полную пересборку SVG у всех 26 мини-превью на
+// каждый чих несвязанного цвета. Стабильная ссылка — эффект не перезапускается.
+const PREVIEW_OPTIONS: Record<QrDotShape, QrOptions> = Object.fromEntries(
+  DOT_SHAPES.map((shape) => [shape, { dotShape: shape }]),
+) as Record<QrDotShape, QrOptions>;
+
 // Шахматная подложка — стандартный индикатор прозрачности (как в
 // Figma/Photoshop), чтобы было видно, что фон QR реально прозрачный.
 const CHECKERBOARD_STYLE: CSSProperties = {
@@ -85,7 +95,7 @@ export function QrPatternSettings({
             >
               <QrCode
                 value={QR_SHAPE_PREVIEW_VALUE}
-                options={{ dotShape: shape }}
+                options={PREVIEW_OPTIONS[shape]}
                 className="h-full w-full"
               />
             </div>

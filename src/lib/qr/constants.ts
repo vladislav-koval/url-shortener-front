@@ -12,4 +12,4 @@ export const BACKGROUND_MARGIN = 2;
 // весь QR (дорого), поэтому continuous-drag инпуты троттлятся одинаково.
 // Один источник правды, чтобы разные контролы не жили с рассинхронными
 // по ощущениям задержками.
-export const QR_LIVE_EDIT_THROTTLE_MS = 500;
+export const QR_LIVE_EDIT_THROTTLE_MS = 150;
