@@ -46,30 +46,26 @@ export function createQrCode(
       // quiet zone библиотека не добавляет.
       margin: BACKGROUND_MARGIN,
     },
-    // color не задаём, если пользователь не выбрал отдельный цвет уголка —
-    // библиотека сама наследует его от dots (см. комментарий в её типах:
-    // "omitted values match dots").
-    ...(options.cornerSquareShape || options.cornerSquareColor
-      ? {
-          cornersSquareOptions: {
-            type:
-              options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape,
-            ...(options.cornerSquareColor
-              ? { color: options.cornerSquareColor }
-              : {}),
-          },
-        }
-      : {}),
-    ...(options.cornerDotShape || options.cornerDotColor
-      ? {
-          cornersDotOptions: {
-            type: options.cornerDotShape ?? DEFAULT_QR_OPTIONS.cornerDotShape,
-            ...(options.cornerDotColor
-              ? { color: options.cornerDotColor }
-              : {}),
-          },
-        }
-      : {}),
+    // type передаём всегда явно (со своим дефолтом "square"), а не только
+    // когда пользователь тронул уголок руками — иначе весь ключ
+    // cornersSquareOptions/cornersDotOptions отсутствует в объекте, и
+    // библиотека трактует его отсутствие как "форма наследуется от dots"
+    // (см. комментарий в её типах: "omitted values match dots"/"match
+    // squares") — из-за этого форма модулей раньше протекала в уголки,
+    // пока пользователь их явно не переключит хоть раз.
+    // color при этом остаётся условным: если отдельный цвет уголка не
+    // задан, ключ color отсутствует — и вот это наследование от dots
+    // как раз нужно, оставляем как было.
+    cornersSquareOptions: {
+      type: options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape,
+      ...(options.cornerSquareColor
+        ? { color: options.cornerSquareColor }
+        : {}),
+    },
+    cornersDotOptions: {
+      type: options.cornerDotShape ?? DEFAULT_QR_OPTIONS.cornerDotShape,
+      ...(options.cornerDotColor ? { color: options.cornerDotColor } : {}),
+    },
     // Логотип перекрывает часть модулей — берём максимальный уровень
     // коррекции ошибок, чтобы QR оставался читаемым.
     ...(hasLogo

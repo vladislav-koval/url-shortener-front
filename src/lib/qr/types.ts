@@ -5,17 +5,44 @@
 // Полный набор форм модулей/уголков — всё, что умеет
 // @liquid-js/qr-code-styling (DotType/CornerSquareType/CornerDotType),
 // значения-строки совпадают буква в букву с библиотечными enum'ами.
-import {
-  CornerDotType,
-  CornerSquareType,
-  DotType,
-} from "@liquid-js/qr-code-styling";
+export type QrDotShape =
+  | "square"
+  | "dot"
+  | "random-dot"
+  | "rounded"
+  | "extra-rounded"
+  | "vertical-line"
+  | "horizontal-line"
+  | "classy"
+  | "classy-rounded"
+  | "small-square"
+  | "tiny-square"
+  | "diamond"
+  | "wave"
+  | "heart"
+  | "star"
+  | "weave"
+  | "pentagon"
+  | "hexagon"
+  | "octagon"
+  | "circuit"
+  | "zebra-horizontal"
+  | "zebra-vertical"
+  | "blocks-horizontal"
+  | "blocks-vertical"
+  | "blobs"
+  | "soft";
 
-export type QrDotShape = `${DotType}`;
+// У обоих типов уголков в библиотеке `type?: `${CornerSquareType | DotType}`` —
+// то есть поверх собственных corner-specific значений (inpoint/outpoint/
+// center-circle и т.д.) уголок принимает вообще любую форму из DotType.
+export type QrCornerSquareShape =
+  | QrDotShape
+  | "inpoint"
+  | "outpoint"
+  | "center-circle";
 
-export type QrCornerSquareShape = `${CornerSquareType | DotType}`;
-
-export type QrCornerDotShape = `${CornerDotType | DotType}`;
+export type QrCornerDotShape = QrDotShape | "inpoint" | "outpoint";
 
 export type QrGradientType = "linear" | "radial";
 
