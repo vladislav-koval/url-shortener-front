@@ -126,6 +126,7 @@
     },
     "foreground": "Foreground",
     "background": "Background",
+    "lowContrastWarning": "Low contrast — the QR code may be hard to scan",
     "useSeparateCornerColors": "Use separate corner colors",
     "cornerFrameColor": "Frame color",
     "cornerDotColor": "Dot color",

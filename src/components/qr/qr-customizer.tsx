@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { QrPreview } from "@/components/qr/qr-preview";
+import { QrContrastWarning } from "@/components/qr/qr-contrast-warning";
 import { QrPresetSelector } from "@/components/qr/qr-preset-selector";
 import { QrPatternSettings } from "@/components/qr/qr-pattern-settings";
 import { QrCornerSettings } from "@/components/qr/qr-corner-settings";
@@ -54,12 +55,13 @@ export function QrCustomizer({
           просто закреплённая боковая колонка. Размер — чистый CSS
           (sm:h-60/w-60 = те же 240px, что были раньше), без JS-детекта
           мобилки/десктопа. */}
-      <div className="sticky top-0 z-10 flex justify-center bg-dialog-surface p-4 pb-3 sm:top-6 sm:shrink-0 sm:justify-start sm:p-0">
+      <div className="sticky top-0 z-10 flex w-full flex-col items-center gap-2 bg-dialog-surface p-4 pb-3 sm:top-6 sm:w-60 sm:shrink-0 sm:items-start sm:p-0">
         <QrPreview
           value={value}
           options={options}
           className="h-[210px] w-[210px] sm:h-60 sm:w-60"
         />
+        <QrContrastWarning options={options} />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-6 px-4 pb-4 sm:px-0 sm:pb-0">

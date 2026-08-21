@@ -126,6 +126,7 @@
     },
     "foreground": "Цвет модулей",
     "background": "Цвет фона",
+    "lowContrastWarning": "Слишком слабый контраст — QR может плохо сканироваться",
     "useSeparateCornerColors": "Отдельные цвета уголков",
     "cornerFrameColor": "Цвет рамки",
     "cornerDotColor": "Цвет точки",
