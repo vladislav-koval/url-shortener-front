@@ -10,7 +10,7 @@ import { ChevronDown } from "lucide-react";
 export function Accordion({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`divide-y divide-surface-border rounded-2xl border border-surface-border ${className}`}
+      className={`divide-y divide-surface-border overflow-hidden rounded-2xl border border-surface-border ${className}`}
     >
       {children}
     </div>
@@ -47,7 +47,7 @@ export function AccordionItem({
         className="grid transition-[grid-template-rows] duration-300 ease-in-out"
         style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
       >
-        <div className="overflow-hidden">
+        <div className="overflow-hidden bg-dialog-surface">
           <div className="px-4 pb-4">{children}</div>
         </div>
       </div>

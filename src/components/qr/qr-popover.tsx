@@ -49,7 +49,7 @@ export function QrPopover({
             {t("button")}
           </button>
         )}
-        panelClassName="w-80 rounded-2xl border border-surface-border bg-surface p-4 shadow-xl"
+        panelClassName="w-80 rounded-2xl border border-surface-border bg-dialog-surface p-4 shadow-xl"
       >
         {({ close }) => (
           <div className="flex flex-col items-center gap-3">

@@ -88,7 +88,7 @@ export function QrActions({
             <ChevronDown className="h-4 w-4" />
           </button>
         )}
-        panelClassName="w-24 overflow-hidden rounded-lg border border-surface-border bg-surface shadow-lg"
+        panelClassName="w-24 overflow-hidden rounded-lg border border-surface-border bg-dialog-surface shadow-lg"
       >
         {({ close }) => (
           <>

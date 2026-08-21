@@ -10,7 +10,12 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { isTopOverlay, popOverlay, pushOverlay } from "@/lib/overlay-stack";
+import {
+  isTopOverlay,
+  OVERLAY_Z_INDEX,
+  popOverlay,
+  pushOverlay,
+} from "@/lib/overlay-stack";
 
 const VIEWPORT_SAFE_MARGIN = 8;
 const DEFAULT_PANEL_GAP = 8;
@@ -129,7 +134,7 @@ export function Popover({
       position: "fixed",
       top,
       left,
-      zIndex: 50,
+      zIndex: OVERLAY_Z_INDEX,
 
       maxWidth: `calc(100vw - ${VIEWPORT_SAFE_MARGIN * 2}px)`,
       maxHeight: `calc(100vh - ${VIEWPORT_SAFE_MARGIN * 2}px)`,

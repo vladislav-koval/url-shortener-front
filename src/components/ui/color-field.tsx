@@ -103,7 +103,7 @@ export function ColorField({
         rootClassName="block"
         trigger={({ onClick, "aria-expanded": expanded }) => (
           <div
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border bg-background px-2 py-1.5"
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-card-border bg-card-surface px-2 py-1.5"
             onClick={onClick}
             aria-expanded={expanded}
           >
@@ -120,7 +120,7 @@ export function ColorField({
             />
           </div>
         )}
-        panelClassName="rounded-xl border border-surface-border bg-background p-3 shadow-lg"
+        panelClassName="rounded-xl border border-surface-border bg-dialog-surface p-3 shadow-lg"
       >
         {({ close }) => (
           <>

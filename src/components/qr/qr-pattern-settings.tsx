@@ -48,8 +48,8 @@ export function QrPatternSettings({
           aria-pressed={value === shape}
           className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-colors cursor-pointer ${
             value === shape
-              ? "border-accent bg-accent/10"
-              : "border-surface-border hover:bg-background"
+              ? "border-accent bg-selected-bg"
+              : "border-card-border bg-card-surface hover:border-card-border-hover hover:bg-card-hover"
           }`}
         >
           <div

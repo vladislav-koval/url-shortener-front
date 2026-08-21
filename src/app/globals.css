@@ -11,6 +11,23 @@
   --accent-foreground: #ffffff;
   --danger: #e5484d;
   --success: #22c55e;
+
+  /* Elevation-лестница для QR-диалога (Dialog/Accordion content < Card).
+     В light эти токены равны текущим значениям — визуально ничего не
+     меняется, разница видна только в dark (см. блоки ниже). Accordion
+     content намеренно использует тот же --dialog-surface — разница между
+     ними была на грани заметности, отдельный токен того не стоил. */
+  --dialog-surface: var(--surface);
+  --dialog-border: var(--surface-border);
+  /* shadow-2xl из коробки — чёрный (rgb(0 0 0 / 0.25)), на тёмном фоне
+     не даёт контраста. В dark та же геометрия, но белым — светлое свечение
+     вместо чёрного, той же силы (0.25), что и в light. */
+  --dialog-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --card-surface: transparent;
+  --card-border: var(--surface-border);
+  --card-border-hover: var(--surface-border);
+  --card-hover: var(--background);
+  --selected-bg: color-mix(in oklab, var(--accent) 10%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,6 +42,17 @@
     --accent-foreground: #0a0a0f;
     --danger: #f87171;
     --success: #4ade80;
+
+    --dialog-surface: #17171d;
+    --dialog-border: color-mix(in oklab, var(--foreground) 16%, transparent);
+    --dialog-shadow: 0 25px 50px -12px rgb(255 255 255 / 0.125);
+    /* Border-first, как в light: фон карточки почти совпадает с фоном
+       раскрытого аккордеона, различие в первую очередь через border. */
+    --card-surface: #1f1f28;
+    --card-border: color-mix(in oklab, var(--surface-border) 55%, transparent);
+    --card-border-hover: color-mix(in oklab, var(--surface-border) 85%, transparent);
+    --card-hover: #232330;
+    --selected-bg: color-mix(in oklab, var(--accent) 5%, transparent);
   }
 }
 
@@ -39,6 +67,15 @@
   --accent-foreground: #0a0a0f;
   --danger: #f87171;
   --success: #4ade80;
+
+  --dialog-surface: #17171d;
+  --dialog-border: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --dialog-shadow: 0 25px 50px -12px rgb(255 255 255 / 0.125);
+  --card-surface: #1f1f28;
+  --card-border: color-mix(in oklab, var(--surface-border) 55%, transparent);
+  --card-border-hover: color-mix(in oklab, var(--surface-border) 85%, transparent);
+  --card-hover: #232330;
+  --selected-bg: color-mix(in oklab, var(--accent) 5%, transparent);
 }
 
 @theme inline {
@@ -52,6 +89,13 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-dialog-surface: var(--dialog-surface);
+  --color-dialog-border: var(--dialog-border);
+  --color-card-surface: var(--card-surface);
+  --color-card-border: var(--card-border);
+  --color-card-border-hover: var(--card-border-hover);
+  --color-card-hover: var(--card-hover);
+  --color-selected-bg: var(--selected-bg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -78,4 +122,28 @@ body {
 
 ::selection {
   background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+/* Тонкий тёмный scrollbar — только в dark, light не трогаем вовсе (там и
+   так нормальный нативный вид). color-scheme включает нативную тёмную
+   отрисовку трека/thumb браузером, без ручных цветов. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .themed-scroll {
+    scrollbar-width: thin;
+    color-scheme: dark;
+  }
+  :root:not([data-theme="light"]) .themed-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+:root[data-theme="dark"] .themed-scroll {
+  scrollbar-width: thin;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .themed-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }

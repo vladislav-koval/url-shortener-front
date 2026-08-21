@@ -39,7 +39,9 @@ export function QrPresetSelector({
             }
             aria-pressed={active}
             className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-colors cursor-pointer ${
-              active ? "border-accent bg-accent/10" : "border-surface-border hover:bg-background"
+              active
+                ? "border-accent bg-selected-bg"
+                : "border-card-border bg-card-surface hover:border-card-border-hover hover:bg-card-hover"
             }`}
           >
             <div className="h-14 w-14 overflow-hidden rounded-md bg-white">

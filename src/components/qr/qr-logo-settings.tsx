@@ -43,7 +43,7 @@ export function QrLogoSettings({
           {t("uploadLogo")}
         </button>
       ) : (
-        <div className="flex items-center gap-3 rounded-xl border border-surface-border bg-background p-3">
+        <div className="flex items-center gap-3 rounded-xl border border-card-border bg-card-surface p-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- data: URL из FileReader, next/image тут не к месту */}
           <img
             src={logo.src}

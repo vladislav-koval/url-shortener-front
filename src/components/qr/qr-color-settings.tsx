@@ -111,8 +111,8 @@ export function QrColorSettings({
                     aria-pressed={gradient.type === type}
                     className={`flex-1 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                       gradient.type === type
-                        ? "border-accent bg-accent/10 text-foreground"
-                        : "border-surface-border text-muted hover:bg-surface"
+                        ? "border-accent bg-selected-bg text-foreground"
+                        : "border-card-border text-muted hover:border-card-border-hover hover:bg-card-hover"
                     }`}
                   >
                     {t(`gradientTypes.${type}`)}

@@ -3,7 +3,12 @@
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { isTopOverlay, popOverlay, pushOverlay } from "@/lib/overlay-stack";
+import {
+  isTopOverlay,
+  OVERLAY_Z_INDEX,
+  popOverlay,
+  pushOverlay,
+} from "@/lib/overlay-stack";
 
 interface DialogProps {
   open: boolean;
@@ -12,6 +17,13 @@ interface DialogProps {
   children: ReactNode;
   /** Доп. классы на карточку диалога (например ширина на desktop) */
   panelClassName?: string;
+  /**
+   * Рендерится вне скроллящейся области (после overflow-y-auto), а не
+   * внутри неё через sticky — иначе скроллбар растягивается на всю
+   * высоту контента, включая футер, и выглядит так, будто скроллится
+   * то, что на самом деле всегда на виду.
+   */
+  footer?: ReactNode;
 }
 
 export function Dialog({
@@ -20,6 +32,7 @@ export function Dialog({
   title,
   children,
   panelClassName = "",
+  footer,
 }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -59,6 +72,7 @@ export function Dialog({
   return createPortal(
     <div
       className="fixed inset-0 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4"
+      style={{ zIndex: OVERLAY_Z_INDEX }}
       onClick={(e) => {
         if (e.target === e.currentTarget && isTopOverlay(overlayId)) {
           onClose();
@@ -70,7 +84,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
-        className={`flex h-full w-full flex-col bg-surface sm:h-[85vh] sm:max-h-[820px] sm:w-auto sm:rounded-2xl sm:border sm:border-surface-border sm:shadow-2xl ${panelClassName}`}
+        className={`overflow-hidden flex h-full w-full flex-col bg-dialog-surface sm:h-[85vh] sm:max-h-[820px] sm:w-auto sm:rounded-2xl sm:border sm:border-dialog-border sm:shadow-[var(--dialog-shadow)] ${panelClassName}`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-surface-border px-4 py-3 sm:px-6">
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
@@ -85,7 +99,11 @@ export function Dialog({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        <div className="themed-scroll min-h-0 flex-1 overflow-y-auto">
+          {children}
+        </div>
+
+        {footer && <div className="shrink-0">{footer}</div>}
       </div>
     </div>,
     document.body,

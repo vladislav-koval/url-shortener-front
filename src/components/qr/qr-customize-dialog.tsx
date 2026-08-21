@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Dialog } from "@/components/ui/dialog";
 import { QrCustomizer } from "@/components/qr/qr-customizer";
+import { QrActions } from "@/components/qr/qr-actions";
 import type { QrOptions } from "@/lib/qr/types";
 
 // Отдельный Dialog, а не расширение маленького QrPopover — на desktop
@@ -32,13 +33,28 @@ export function QrCustomizeDialog({
       onClose={onClose}
       title={t("customizeTitle")}
       panelClassName="sm:w-full sm:max-w-3xl"
+      footer={
+        <div className="flex flex-col-reverse items-stretch gap-3 border-t border-surface-border bg-dialog-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <button
+            type="button"
+            onClick={onReset}
+            className="text-sm font-medium text-muted transition-colors hover:text-foreground cursor-pointer"
+          >
+            {t("reset")}
+          </button>
+          <QrActions
+            value={value}
+            options={options}
+            fileName={fileName}
+            className="w-full sm:w-72"
+          />
+        </div>
+      }
     >
       <QrCustomizer
         value={value}
         options={options}
         onOptionsChange={onOptionsChange}
-        onReset={onReset}
-        fileName={fileName}
       />
     </Dialog>
   );

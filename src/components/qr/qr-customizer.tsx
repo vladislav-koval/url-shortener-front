@@ -9,7 +9,6 @@ import { QrPatternSettings } from "@/components/qr/qr-pattern-settings";
 import { QrCornerSettings } from "@/components/qr/qr-corner-settings";
 import { QrColorSettings } from "@/components/qr/qr-color-settings";
 import { QrLogoSettings } from "@/components/qr/qr-logo-settings";
-import { QrActions } from "@/components/qr/qr-actions";
 import type { QrOptions } from "@/lib/qr/types";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -24,19 +23,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 // Layout полноценного редактора: превью слева/сверху (sticky), настройки
 // справа/снизу. options — controlled состояние снаружи (см. QrPopover) —
 // это даёт живой preview без кнопки Apply: любое изменение сразу уходит
-// через onOptionsChange и тут же перерисовывает QrPreview.
+// через onOptionsChange и тут же перерисовывает QrPreview. Footer (Сбросить
+// + QrActions) сюда не входит — он рендерится отдельно в QrCustomizeDialog,
+// вне скроллящейся области Dialog.
 export function QrCustomizer({
   value,
   options,
   onOptionsChange,
-  onReset,
-  fileName,
 }: {
   value: string;
   options: QrOptions;
   onOptionsChange: (options: QrOptions) => void;
-  onReset: () => void;
-  fileName?: string;
 }) {
   const t = useTranslations("qr");
 
@@ -45,68 +42,59 @@ export function QrCustomizer({
   };
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="flex flex-1 flex-col gap-6 p-4 sm:flex-row sm:items-start sm:gap-8 sm:p-6">
-        <div className="flex justify-center sm:sticky sm:top-6 sm:shrink-0 sm:justify-start">
-          <QrPreview value={value} options={options} size={240} />
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <Section title={t("sections.presets")}>
-            <QrPresetSelector
-              value={value}
-              options={options}
-              onChange={handleChange}
-            />
-          </Section>
-
-          <Accordion>
-            <AccordionItem title={t("sections.design")} defaultOpen>
-              <div className="flex flex-col gap-5">
-                <div>
-                  <p className="mb-2 text-xs font-semibold text-muted">
-                    {t("sections.pattern")}
-                  </p>
-                  <QrPatternSettings
-                    options={options}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div>
-                  <p className="mb-2 text-xs font-semibold text-muted">
-                    {t("sections.corners")}
-                  </p>
-                  <QrCornerSettings options={options} onChange={handleChange} />
-                </div>
-              </div>
-            </AccordionItem>
-            <AccordionItem title={t("sections.colors")}>
-              <QrColorSettings options={options} onChange={handleChange} />
-            </AccordionItem>
-            <AccordionItem title={t("sections.logo")}>
-              <QrLogoSettings options={options} onChange={handleChange} />
-            </AccordionItem>
-          </Accordion>
-        </div>
-      </div>
-
-      {/* sticky, а не просто "внизу контента" — actions должны оставаться
-          на виду при скролле длинного списка настроек, и на mobile, и на
-          desktop (тут родительский скролл держит Dialog). */}
-      <div className="sticky bottom-0 flex shrink-0 flex-col-reverse items-stretch gap-3 border-t border-surface-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <button
-          type="button"
-          onClick={onReset}
-          className="text-sm font-medium text-muted transition-colors hover:text-foreground cursor-pointer"
-        >
-          {t("reset")}
-        </button>
-        <QrActions
+    // Паддинг тут только sm: — базовый (мобильный) паддинг живёт внутри
+    // самой sticky-обёртки превью и в settings-колонке отдельно. Если бы он
+    // был на этом общем родителе, sticky-элемент первые ~16px скролла ещё
+    // ехал бы вместе с контентом (пока скролл не "доедал" паддинг родителя
+    // над ним) и только потом прилипал — на мобилке это было видно как
+    // лёгкий сдвиг превью перед тем как оно зафиксируется.
+    <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8 sm:p-6">
+      {/* sticky на всех брейкпоинтах — на мобилке (top-0) превью всегда
+          на виду над скроллящимися настройками, на десктопе (top-6) это
+          просто закреплённая боковая колонка. Размер — чистый CSS
+          (sm:h-60/w-60 = те же 240px, что были раньше), без JS-детекта
+          мобилки/десктопа. */}
+      <div className="sticky top-0 z-10 flex justify-center bg-dialog-surface p-4 pb-3 sm:top-6 sm:shrink-0 sm:justify-start sm:p-0">
+        <QrPreview
           value={value}
           options={options}
-          fileName={fileName}
-          className="w-full sm:w-72"
+          className="h-[210px] w-[210px] sm:h-60 sm:w-60"
         />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-6 px-4 pb-4 sm:px-0 sm:pb-0">
+        <Section title={t("sections.presets")}>
+          <QrPresetSelector
+            value={value}
+            options={options}
+            onChange={handleChange}
+          />
+        </Section>
+
+        <Accordion>
+          <AccordionItem title={t("sections.design")} defaultOpen>
+            <div className="flex flex-col gap-5">
+              <div>
+                <p className="mb-2 text-xs font-semibold text-muted">
+                  {t("sections.pattern")}
+                </p>
+                <QrPatternSettings options={options} onChange={handleChange} />
+              </div>
+              <div>
+                <p className="mb-2 text-xs font-semibold text-muted">
+                  {t("sections.corners")}
+                </p>
+                <QrCornerSettings options={options} onChange={handleChange} />
+              </div>
+            </div>
+          </AccordionItem>
+          <AccordionItem title={t("sections.colors")}>
+            <QrColorSettings options={options} onChange={handleChange} />
+          </AccordionItem>
+          <AccordionItem title={t("sections.logo")}>
+            <QrLogoSettings options={options} onChange={handleChange} />
+          </AccordionItem>
+        </Accordion>
       </div>
     </div>
   );
