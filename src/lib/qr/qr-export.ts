@@ -1,12 +1,15 @@
-import { browserUtils, FileExtension, type QRCodeStyling } from "@liquid-js/qr-code-styling";
+import {
+  browserUtils,
+  FileExtension,
+  type QRCodeStyling,
+} from "@liquid-js/qr-code-styling";
 
 // Нативный размер SVG зависит от длины данных и дефолтного размера точки
 // в самой библиотеке (может оказаться и 290px) — для PNG (скачивание/copy)
 // растеризуем в фиксированное разрешение, чтобы файл не был мелким.
-// margin — "тихая зона" по краям, без неё скачанный/скопированный QR
-// может плохо сканироваться.
+// Отдельный margin тут не нужен — "тихая зона" уже встроена в сам QR через
+// backgroundOptions.margin (см. create-qr-code.ts), иначе он задвоился бы.
 const EXPORT_CANVAS_SIZE = 768;
-const EXPORT_MARGIN = 32;
 
 function requireBrowserUtils() {
   if (!browserUtils) {
@@ -20,7 +23,6 @@ export async function copyQrAsPng(qrCode: QRCodeStyling): Promise<void> {
   const result = drawToCanvas(qrCode, {
     width: EXPORT_CANVAS_SIZE,
     height: EXPORT_CANVAS_SIZE,
-    margin: EXPORT_MARGIN,
   });
   if (!result) {
     throw new Error("Failed to render QR to canvas");
@@ -45,7 +47,13 @@ export async function downloadQr(
   const { download } = requireBrowserUtils();
   await download(
     qrCode,
-    { name, extension: extension === "png" ? FileExtension.png : FileExtension.svg },
-    { width: EXPORT_CANVAS_SIZE, height: EXPORT_CANVAS_SIZE, margin: EXPORT_MARGIN },
+    {
+      name,
+      extension: extension === "png" ? FileExtension.png : FileExtension.svg,
+    },
+    {
+      width: EXPORT_CANVAS_SIZE,
+      height: EXPORT_CANVAS_SIZE,
+    },
   );
 }

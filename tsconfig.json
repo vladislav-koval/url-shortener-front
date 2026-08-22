@@ -6,6 +6,11 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
+    // Нужно scripts/generate-qr-shape-sprite.ts — он импортирует свои
+    // модули с явным .ts (Node's native TS-стриппинг требует явное
+    // расширение в относительных импортах при запуске `node script.ts`).
+    // Безопасно вместе с noEmit: true (см. требование самого флага).
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
