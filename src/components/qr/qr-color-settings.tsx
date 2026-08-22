@@ -2,9 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { CircleHelp } from "lucide-react";
 import { ColorField } from "@/components/ui/color-field";
+import { Tooltip } from "@/components/ui/tooltip";
 import { QR_LIVE_EDIT_THROTTLE_MS } from "@/lib/qr/constants";
-import { DEFAULT_QR_OPTIONS, type QrGradientType, type QrOptions } from "@/lib/qr/types";
+import {
+  DEFAULT_QR_OPTIONS,
+  type QrGradientType,
+  type QrOptions,
+} from "@/lib/qr/types";
 import { useThrottledCallback } from "@/lib/use-throttled-callback";
 
 const GRADIENT_TYPES: QrGradientType[] = ["linear", "radial"];
@@ -20,9 +26,13 @@ export function QrColorSettings({
   onChange: (patch: Partial<QrOptions>) => void;
 }) {
   const t = useTranslations("qr");
-  const foreground = options.foregroundColor ?? DEFAULT_QR_OPTIONS.foregroundColor ?? "#000000";
-  const background = options.backgroundColor ?? DEFAULT_QR_OPTIONS.backgroundColor ?? "#ffffff";
-  const useSeparateCornerColors = Boolean(options.cornerSquareColor || options.cornerDotColor);
+  const foreground =
+    options.foregroundColor ?? DEFAULT_QR_OPTIONS.foregroundColor ?? "#000000";
+  const background =
+    options.backgroundColor ?? DEFAULT_QR_OPTIONS.backgroundColor ?? "#ffffff";
+  const useSeparateCornerColors = Boolean(
+    options.cornerSquareColor || options.cornerDotColor,
+  );
   const gradient = options.gradient;
 
   // Слайдер поворота — тот же паттерн, что и ColorField: ползунок двигаем
@@ -34,7 +44,9 @@ export function QrColorSettings({
 
   const throttledRotationChangeRef = useThrottledCallback((next: number) => {
     lastEmittedRotationRef.current = next;
-    onChange({ gradient: gradient ? { ...gradient, rotation: next } : undefined });
+    onChange({
+      gradient: gradient ? { ...gradient, rotation: next } : undefined,
+    });
   }, QR_LIVE_EDIT_THROTTLE_MS);
 
   useEffect(() => {
@@ -62,6 +74,14 @@ export function QrColorSettings({
           label={t("foreground")}
           value={foreground}
           onChange={(v) => onChange({ foregroundColor: v })}
+          disabled={Boolean(gradient)}
+          rightContent={
+            gradient && (
+              <Tooltip text={t("foregroundDisabledByGradientHint")}>
+                <CircleHelp className="h-4 w-4 cursor-help text-muted" />
+              </Tooltip>
+            )
+          }
         />
         <ColorField
           label={t("background")}
@@ -109,7 +129,11 @@ export function QrColorSettings({
             onChange={(e) =>
               onChange({
                 gradient: e.target.checked
-                  ? { type: "linear", rotation: 0, colors: [foreground, foreground] }
+                  ? {
+                      type: "linear",
+                      rotation: 0,
+                      colors: [foreground, foreground],
+                    }
                   : undefined,
               })
             }
@@ -124,23 +148,35 @@ export function QrColorSettings({
               <ColorField
                 label={t("gradientColor1")}
                 value={gradient.colors[0]}
-                onChange={(v) => onChange({ gradient: { ...gradient, colors: [v, gradient.colors[1]] } })}
+                onChange={(v) =>
+                  onChange({
+                    gradient: { ...gradient, colors: [v, gradient.colors[1]] },
+                  })
+                }
               />
               <ColorField
                 label={t("gradientColor2")}
                 value={gradient.colors[1]}
-                onChange={(v) => onChange({ gradient: { ...gradient, colors: [gradient.colors[0], v] } })}
+                onChange={(v) =>
+                  onChange({
+                    gradient: { ...gradient, colors: [gradient.colors[0], v] },
+                  })
+                }
               />
             </div>
 
             <div>
-              <p className="mb-1.5 text-xs font-medium text-muted">{t("gradientType")}</p>
+              <p className="mb-1.5 text-xs font-medium text-muted">
+                {t("gradientType")}
+              </p>
               <div className="flex gap-2">
                 {GRADIENT_TYPES.map((type) => (
                   <button
                     key={type}
                     type="button"
-                    onClick={() => onChange({ gradient: { ...gradient, type } })}
+                    onClick={() =>
+                      onChange({ gradient: { ...gradient, type } })
+                    }
                     aria-pressed={gradient.type === type}
                     className={`flex-1 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                       gradient.type === type

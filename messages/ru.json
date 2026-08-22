@@ -161,6 +161,7 @@
       "outpoint": "Выпуклая"
     },
     "foreground": "Цвет модулей",
+    "foregroundDisabledByGradientHint": "Нельзя изменять когда включен градиент",
     "background": "Цвет фона",
     "lowContrastWarning": "Слишком слабый контраст — QR может плохо сканироваться",
     "useSeparateCornerColors": "Отдельные цвета уголков",

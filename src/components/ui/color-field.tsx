@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 import { Popover } from "@/components/ui/popover";
 import { useThrottledCallback } from "@/lib/use-throttled-callback";
@@ -13,6 +13,9 @@ type ColorFieldProps = {
   value: string;
   onChange: (color: string) => void;
   className?: string;
+  disabled?: boolean;
+  /** Произвольный контент справа внутри поля, например Tooltip с иконкой-подсказкой */
+  rightContent?: ReactNode;
 };
 
 export function ColorField({
@@ -20,6 +23,8 @@ export function ColorField({
   value,
   onChange,
   className = "",
+  disabled = false,
+  rightContent,
 }: ColorFieldProps) {
   const [color, setColor] = useState(value);
 
@@ -86,9 +91,12 @@ export function ColorField({
         rootClassName="block"
         trigger={({ onClick, "aria-expanded": expanded }) => (
           <div
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-card-border bg-card-surface px-2 py-1.5"
-            onClick={onClick}
+            className={`flex items-center gap-2 rounded-lg border border-card-border bg-card-surface px-2 py-1.5 ${
+              disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+            }`}
+            onClick={disabled ? undefined : onClick}
             aria-expanded={expanded}
+            aria-disabled={disabled}
           >
             <span
               className="h-6 w-6 shrink-0 rounded border border-surface-border"
@@ -99,8 +107,11 @@ export function ColorField({
               color={color}
               onChange={handleHexChange}
               prefixed
-              className="min-w-0 flex-1 bg-transparent font-mono text-sm text-foreground outline-none"
+              disabled={disabled}
+              className="min-w-0 flex-1 bg-transparent font-mono text-sm text-foreground outline-none disabled:cursor-not-allowed"
             />
+
+            {rightContent}
           </div>
         )}
         panelClassName="rounded-xl border border-surface-border bg-dialog-surface p-3 shadow-lg"

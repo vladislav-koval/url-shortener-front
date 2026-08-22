@@ -161,6 +161,7 @@
       "outpoint": "Outpoint"
     },
     "foreground": "Foreground",
+    "foregroundDisabledByGradientHint": "Can't be changed while a gradient is enabled",
     "background": "Background",
     "lowContrastWarning": "Low contrast — the QR code may be hard to scan",
     "useSeparateCornerColors": "Use separate corner colors",

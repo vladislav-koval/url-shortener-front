@@ -121,7 +121,7 @@ const CROP_ORIGIN = "5.09px 5.09px";
 
 function CornerCrop({ options }: { options: QrOptions }) {
   return (
-    <div className="relative h-14 w-14 overflow-hidden rounded-md bg-white">
+    <div className="relative h-14 w-14 overflow-hidden bg-white">
       <div
         className="absolute inset-0"
         style={{

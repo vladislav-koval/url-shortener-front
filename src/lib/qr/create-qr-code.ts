@@ -28,20 +28,29 @@ export function buildLibraryOptions(
     options.foregroundColor ?? DEFAULT_QR_OPTIONS.foregroundColor;
   const hasLogo = Boolean(options.logo?.src);
 
-  // Важно: у некоторых полей Options библиотеки (imageOptions, qrOptions)
-  // нет "?" в типе — библиотека мёржит переданный объект со своим дефолтом
-  // поверхностно, и явный undefined-ключ (а не отсутствие ключа) затирает
-  // дефолт целиком и роняет рендер (например imageOptions.imageSize).
-  // Поэтому ниже такие ключи добавляются только через spread, а не через
-  // тернарник с `: undefined`.
+  // qrCode.update() (см. qr-code.tsx) не пересоздаёт объект опций с нуля —
+  // библиотека мёржит переданный патч поверх ПРЕДЫДУЩЕГО состояния и
+  // трогает только те ключи, которые реально присутствуют в патче
+  // (Object.keys). Из-за этого раньше ключи типа gradient/color/image
+  // добавлялись только условно (через spread), когда значения не было —
+  // и патч без ключа НЕ сбрасывал старое значение, оно просто оставалось
+  // от предыдущего update(): выключенный градиент/цвет уголка/логотип
+  // визуально не исчезали из превью, пока QR не пересоздавался с нуля
+  // (смена value). Поэтому ниже такие поля всегда присутствуют как ключ,
+  // явный undefined — тоже валидное значение, которое явно затирает старое.
+  //
+  // Исключение — imageOptions: она обязана остаться объектом (не
+  // undefined целиком) и с не-NaN числами внутри, потому что библиотека
+  // читает imageOptions.imageSize/.margin без опциональной цепочки и
+  // падает, если объекта нет вообще.
   return {
     data: value,
     dotsOptions: {
       color: foregroundColor,
       type: options.dotShape ?? DEFAULT_QR_OPTIONS.dotShape,
-      ...(options.gradient
-        ? { gradient: toLibraryGradient(options.gradient) }
-        : {}),
+      gradient: options.gradient
+        ? toLibraryGradient(options.gradient)
+        : undefined,
     },
     backgroundOptions: {
       color: options.backgroundColor ?? DEFAULT_QR_OPTIONS.backgroundColor,
@@ -49,42 +58,33 @@ export function buildLibraryOptions(
       // quiet zone библиотека не добавляет.
       margin: BACKGROUND_MARGIN,
     },
-    // type передаём всегда явно (со своим дефолтом "square"), а не только
-    // когда пользователь тронул уголок руками — иначе весь ключ
-    // cornersSquareOptions/cornersDotOptions отсутствует в объекте, и
-    // библиотека трактует его отсутствие как "форма наследуется от dots"
-    // (см. комментарий в её типах: "omitted values match dots"/"match
-    // squares") — из-за этого форма модулей раньше протекала в уголки,
-    // пока пользователь их явно не переключит хоть раз.
-    // color при этом остаётся условным: если отдельный цвет уголка не
-    // задан, ключ color отсутствует — и вот это наследование от dots
-    // как раз нужно, оставляем как было.
+    // type передаём всегда явно (со своим дефолтом "square") — иначе
+    // библиотека трактует отсутствие ключа как "форма наследуется от
+    // dots" (см. её типы: "omitted values match dots"/"match squares").
+    // color тоже теперь всегда присутствует как ключ (см. комментарий
+    // выше про update()) — undefined в нём работает так же, как и
+    // раньше отсутствие ключа: наследование цвета от dots остаётся.
     cornersSquareOptions: {
       type: options.cornerSquareShape ?? DEFAULT_QR_OPTIONS.cornerSquareShape,
-      ...(options.cornerSquareColor
-        ? { color: options.cornerSquareColor }
-        : {}),
+      color: options.cornerSquareColor,
     },
     cornersDotOptions: {
       type: options.cornerDotShape ?? DEFAULT_QR_OPTIONS.cornerDotShape,
-      ...(options.cornerDotColor ? { color: options.cornerDotColor } : {}),
+      color: options.cornerDotColor,
     },
     // Логотип перекрывает часть модулей — берём максимальный уровень
-    // коррекции ошибок, чтобы QR оставался читаемым.
-    ...(hasLogo
-      ? {
-          qrOptions: { errorCorrectionLevel: ErrorCorrectionLevel.H },
-          image: options.logo!.src,
-          imageOptions: {
-            ...(options.logo!.size !== undefined
-              ? { imageSize: options.logo!.size }
-              : {}),
-            ...(options.logo!.margin !== undefined
-              ? { margin: options.logo!.margin }
-              : {}),
-          },
-        }
-      : {}),
+    // коррекции ошибок, чтобы QR оставался читаемым; без логотипа — Q
+    // (дефолт самой библиотеки).
+    qrOptions: {
+      errorCorrectionLevel: hasLogo
+        ? ErrorCorrectionLevel.H
+        : ErrorCorrectionLevel.Q,
+    },
+    image: hasLogo ? options.logo!.src : undefined,
+    imageOptions: {
+      imageSize: options.logo?.size ?? 0.5,
+      margin: options.logo?.margin ?? 0,
+    },
   };
 }
 
