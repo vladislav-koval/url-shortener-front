@@ -7,6 +7,7 @@ import { QrPreview } from "@/components/qr/qr-preview";
 import { QrContrastWarning } from "@/components/qr/qr-contrast-warning";
 import { QrPresetSelector } from "@/components/qr/qr-preset-selector";
 import { QrDesignSettings } from "@/components/qr/qr-design-settings";
+import { QrShapeSpriteDefs } from "@/components/qr/qr-shape-sprite-defs";
 import { QrColorSettings } from "@/components/qr/qr-color-settings";
 import { QrLogoSettings } from "@/components/qr/qr-logo-settings";
 import type { QrOptions } from "@/lib/qr/types";
@@ -49,6 +50,8 @@ export function QrCustomizer({
     // над ним) и только потом прилипал — на мобилке это было видно как
     // лёгкий сдвиг превью перед тем как оно зафиксируется.
     <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8 sm:p-6">
+      <QrShapeSpriteDefs />
+
       {/* sticky на всех брейкпоинтах — на мобилке (top-0) превью всегда
           на виду над скроллящимися настройками, на десктопе (top-6) это
           просто закреплённая боковая колонка. Размер — чистый CSS

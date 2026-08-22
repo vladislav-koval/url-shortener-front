@@ -8,10 +8,11 @@ import { DEFAULT_QR_OPTIONS, type QrOptions } from "@/lib/qr/types";
 // Превью пресета зафиксировано на дефолтных цветах и считается один раз на
 // уровне модуля — не реагирует вообще ни на что (ни на live-цвет, ни на
 // градиент/лого/цвета уголков), рисуется один раз при монтировании и
-// больше никогда. Тот же приём, что и у PREVIEW_OPTIONS в
-// qr-pattern-settings.tsx / SQUARE_PREVIEW_OPTIONS в qr-corner-settings.tsx.
-// Дальнейший план по производительности этих превью (замена на статичный
-// SVG-спрайт вместо живой генерации через библиотеку) — см. память проекта.
+// больше никогда. Превью форм модулей/уголков (qr-pattern-settings.tsx,
+// qr-corner-settings.tsx) вообще больше не генерируются через библиотеку —
+// заменены на статичный SVG-спрайт (см. lib/qr/shape-sprite.ts); пресеты
+// сознательно остаются настоящими QR-рендерами — превью пресета должно
+// показывать актуальный value, а не фиксированную заглушку.
 const PRESET_PREVIEW_OPTIONS: Record<(typeof QR_PRESETS)[number]["id"], QrOptions> =
   Object.fromEntries(
     QR_PRESETS.map((preset) => [
