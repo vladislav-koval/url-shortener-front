@@ -31,10 +31,21 @@ export function QrCustomizer({
   value,
   options,
   onOptionsChange,
+  stickyTopClassName = "top-0 sm:top-6",
 }: {
   value: string;
   options: QrOptions;
   onOptionsChange: (options: QrOptions) => void;
+  /**
+   * Tailwind top-* классы sticky-превью. По умолчанию рассчитаны на то, что
+   * ближайший скроллящийся контейнер — это сам Dialog (см. QrCustomizeDialog):
+   * там "верх" контейнера и есть верх видимой области, top-0 корректен.
+   * Если компонент используется вне Dialog (например на отдельной странице,
+   * где сайт уже держит свой sticky-хэдер вверху viewport), нужно передать
+   * offset, учитывающий высоту этого хэдера — иначе превью прилипнет под
+   * ним же и будет им перекрыто.
+   */
+  stickyTopClassName?: string;
 }) {
   const t = useTranslations("qr");
 
@@ -52,12 +63,11 @@ export function QrCustomizer({
     <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8 sm:p-6">
       <QrShapeSpriteDefs />
 
-      {/* sticky на всех брейкпоинтах — на мобилке (top-0) превью всегда
-          на виду над скроллящимися настройками, на десктопе (top-6) это
-          просто закреплённая боковая колонка. Размер — чистый CSS
-          (sm:h-60/w-60 = те же 240px, что были раньше), без JS-детекта
-          мобилки/десктопа. */}
-      <div className="sticky top-0 z-10 flex w-full flex-col items-center gap-2 bg-dialog-surface p-4 pb-3 sm:top-6 sm:w-60 sm:shrink-0 sm:items-start sm:p-0">
+      {/* sticky на всех брейкпоинтах — на мобилке превью всегда на виду
+          над скроллящимися настройками, на десктопе это просто закреплённая
+          боковая колонка. Размер — чистый CSS (sm:h-60/w-60 = те же 240px,
+          что были раньше), без JS-детекта мобилки/десктопа. */}
+      <div className={`sticky ${stickyTopClassName} z-10 flex w-full flex-col items-center gap-2 bg-dialog-surface p-4 pb-3 sm:w-60 sm:shrink-0 sm:items-start sm:p-0`}>
         <QrPreview
           value={value}
           options={options}

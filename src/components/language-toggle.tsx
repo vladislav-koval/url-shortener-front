@@ -34,7 +34,7 @@ export function LanguageToggle() {
       className="flex h-9 items-center gap-1.5 rounded-full border border-surface-border bg-surface px-3 text-sm font-semibold text-foreground transition-colors hover:border-accent hover:text-accent disabled:opacity-60 cursor-pointer"
     >
       <Languages className="h-4 w-4" />
-      {nextLocale.toUpperCase()}
+      <span className="hidden sm:inline">{nextLocale.toUpperCase()}</span>
     </button>
   );
 }
