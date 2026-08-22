@@ -46,7 +46,8 @@
   "qrPage": {
     "metadata": {
       "title": "Free QR Code Generator — tiniq",
-      "description": "Create a QR code from any link for free and customize its look — module shape, colors, gradient, logo."
+      "description": "Create a QR code from any link for free and customize its look — module shape, colors, gradient, logo.",
+      "ogImageAlt": "tiniq — QR code generator"
     },
     "title": "QR code from any link",
     "subtitle": "Paste a link — get a QR code you can customize and download.",
