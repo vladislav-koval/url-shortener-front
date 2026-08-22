@@ -2,7 +2,7 @@
 
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Link2, LayoutDashboard, LogOut } from "lucide-react";
+import { Link2, LayoutDashboard, LogOut, QrCode } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
@@ -46,18 +46,31 @@ export function Header() {
             <span className="hidden sm:inline">{t("dashboard")}</span>
           </Link>
 
+          <Link
+            href="/qr"
+            aria-label={t("qr")}
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+              pathname === "/qr"
+                ? "bg-surface text-foreground"
+                : "text-muted hover:text-foreground"
+            }`}
+          >
+            <QrCode className="h-4 w-4" />
+            <span className="hidden sm:inline">{t("qr")}</span>
+          </Link>
+
           <LanguageToggle />
           <ThemeToggle />
 
           {status === "anonymous" && (
             <a
               href={loginUrl}
-              className="flex items-center gap-1.5 rounded-full bg-gradient-to-br from-accent to-accent-2 px-4 py-2 text-sm font-medium text-accent-foreground shadow-sm transition-transform hover:scale-[1.03] active:scale-[0.98]"
+              aria-label={t("login")}
+              className="flex items-center gap-1.5 rounded-full bg-gradient-to-br from-accent to-accent-2 px-3 py-2 text-sm font-medium text-accent-foreground shadow-sm transition-transform hover:scale-[1.03] active:scale-[0.98] sm:px-4"
             >
               <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white">
                 <GoogleIcon className="h-3 w-3" />
               </span>
-              <span className="sm:hidden">{t("loginShort")}</span>
               <span className="hidden sm:inline">{t("login")}</span>
             </a>
           )}
@@ -65,10 +78,11 @@ export function Header() {
           {status === "authenticated" && (
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 rounded-full border border-surface-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface cursor-pointer"
+              aria-label={t("logout")}
+              className="flex items-center gap-1.5 rounded-full border border-surface-border px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface cursor-pointer sm:px-4"
             >
               <LogOut className="h-4 w-4" />
-              {t("logout")}
+              <span className="hidden sm:inline">{t("logout")}</span>
             </button>
           )}
         </nav>

@@ -6,8 +6,8 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "qr": "QR codes",
     "login": "Sign in with Google",
-    "loginShort": "Sign in",
     "logout": "Sign out"
   },
   "theme": {
@@ -43,6 +43,21 @@
     "invalidUrl": "This link can't be shortened. Check the address and try again.",
     "urlTooLong": "This link is too long (max {max} characters)."
   },
+  "qrPage": {
+    "metadata": {
+      "title": "Free QR Code Generator — tiniq",
+      "description": "Create a QR code from any link for free and customize its look — module shape, colors, gradient, logo."
+    },
+    "title": "QR code from any link",
+    "subtitle": "Paste a link — get a QR code you can customize and download.",
+    "placeholder": "https://example.com/...",
+    "invalidUrl": "This doesn't look like a link. Check the address and try again.",
+    "urlTooLong": "This link is too long (max {max} characters).",
+    "emptyState": {
+      "title": "Your QR code will appear here",
+      "subtitle": "Enter a link above to generate and customize your QR code."
+    }
+  },
   "copyButton": {
     "copy": "Copy",
     "copied": "Copied"
@@ -56,6 +71,8 @@
     "customize": "Customize QR →",
     "customizeTitle": "Customize QR code",
     "reset": "Reset",
+    "renderErrorTitle": "Couldn't create QR code",
+    "renderErrorHint": "Try changing the settings or removing the logo",
     "sections": {
       "presets": "Presets",
       "design": "Design",
