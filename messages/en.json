@@ -202,7 +202,6 @@
   "dashboard": {
     "title": "Your links",
     "subtitle": "Number of clicks for each short link.",
-    "missingUrlNotice": "The original URL is currently unavailable. Showing the short link and click count instead.",
     "empty": "No links yet. Shorten your first one on the <link>home page</link>.",
     "range": "{from}–{to} of {total}",
     "prev": "Previous",

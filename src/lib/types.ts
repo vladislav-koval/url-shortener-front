@@ -7,6 +7,8 @@ export interface CreateLinkResponse {
 export interface ClickItem {
   short_code: string;
   click_count: number;
+  original_url: string;
+  created_at: string;
 }
 
 export interface ClicksPage {

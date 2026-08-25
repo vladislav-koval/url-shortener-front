@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Info,
   LogIn,
   MousePointerClick,
 } from "lucide-react";
@@ -25,6 +24,7 @@ const PAGE_SIZE = 10;
 export function DashboardClient() {
   const { status, loginUrl } = useAuth();
   const t = useTranslations("dashboard");
+  const format = useFormatter();
   const getApiErrorMessage = useApiErrorMessage();
   const [page, setPage] = useState<ClicksPage | null>(null);
   const [offset, setOffset] = useState(0);
@@ -89,11 +89,6 @@ export function DashboardClient() {
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
 
-      <div className="mt-4 flex items-start gap-2 rounded-xl border border-surface-border bg-surface px-4 py-3 text-sm text-muted">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>{t("missingUrlNotice")}</span>
-      </div>
-
       {error && (
         <p className="mt-4 flex items-center gap-2 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
           <AlertCircle className="h-4 w-4 shrink-0" />
@@ -131,29 +126,71 @@ export function DashboardClient() {
           <ul className="divide-y divide-surface-border">
             {page.items.map((item) => {
               const shortUrl = `${API_BASE_URL}/${item.short_code}`;
+              // timeZone: "UTC" — фиксируем, чтобы серверный и клиентский
+              // рендер форматировали дату одинаково (иначе разные таймзоны
+              // среды дают hydration mismatch на этом же тексте).
+              const formattedDate = format.dateTime(new Date(item.created_at), {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                timeZone: "UTC",
+              });
+
               return (
                 <li
                   key={item.short_code}
-                  className="flex items-center justify-between gap-4 px-5 py-4"
+                  className="flex flex-col gap-2.5 px-5 py-4"
                 >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <a
-                      href={shortUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="truncate font-mono text-sm font-medium text-foreground hover:text-accent"
-                    >
-                      /{item.short_code}
-                    </a>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted" />
+                  {/* Строка 1 (всегда): short_code + иконка — счётчик кликов
+                      (+ QR/Copy на sm+, на мобилке они переезжают в строку 3). */}
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <a
+                        href={shortUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="truncate font-mono text-sm font-medium text-foreground hover:text-accent"
+                      >
+                        {item.short_code}
+                      </a>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted" />
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className="flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
+                        <MousePointerClick className="h-3 w-3" />
+                        {item.click_count}
+                      </span>
+                      <div className="hidden shrink-0 items-center gap-3 sm:flex">
+                        <QrPopover
+                          value={shortUrl}
+                          fileName={item.short_code}
+                        />
+                        <CopyButton value={shortUrl} />
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
-                      <MousePointerClick className="h-3 w-3" />
-                      {item.click_count}
+
+                  {/* Строка 2 (всегда): original_url — на sm+ рядом дата,
+                      на мобилке дата спрятана (hidden) и переезжает в строку 3,
+                      поэтому url тут занимает всю ширину сама. */}
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="min-w-0 flex-1 truncate text-sm text-muted">
+                      {item.original_url}
+                    </p>
+                    <span className="hidden shrink-0 text-[13px] text-muted sm:inline">
+                      {formattedDate}
                     </span>
-                    <QrPopover value={shortUrl} fileName={item.short_code} />
-                    <CopyButton value={shortUrl} />
+                  </div>
+
+                  {/* Строка 3 — только мобилка: дата слева, QR/Copy справа. */}
+                  <div className="flex items-center justify-between gap-4 sm:hidden">
+                    <span className="shrink-0 text-[13px] text-muted">
+                      {formattedDate}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <QrPopover value={shortUrl} fileName={item.short_code} />
+                      <CopyButton value={shortUrl} />
+                    </div>
                   </div>
                 </li>
               );
