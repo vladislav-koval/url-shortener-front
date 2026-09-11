@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { AuthProvider } from "@/lib/auth-context";
 import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/config";
 
@@ -42,6 +43,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <AuthProvider initialStatus={initialStatus}>
         <Header />
         <main className="flex flex-1 flex-col">{children}</main>
+        <Footer />
       </AuthProvider>
     </NextIntlClientProvider>
   );

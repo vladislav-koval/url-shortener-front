@@ -16,6 +16,9 @@
   "language": {
     "toggle": "Switch language"
   },
+  "footer": {
+    "feedback": "Feedback"
+  },
   "home": {
     "badge": "Short links, nothing extra",
     "titleLine1": "Turn long links",
