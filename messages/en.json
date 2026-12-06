@@ -204,11 +204,12 @@
   },
   "dashboard": {
     "title": "Your links",
-    "subtitle": "Number of clicks for each short link.",
+    "subtitle": "Manage your links and track clicks.",
     "empty": "No links yet. Shorten your first one on the <link>home page</link>.",
     "range": "{from}–{to} of {total}",
     "prev": "Previous",
     "next": "Next",
+    "viewAnalytics": "Link analytics",
     "anonymous": {
       "title": "Sign in to see your stats",
       "subtitle": "Sign in to link URLs to your account and see click counts for them.",
@@ -222,7 +223,80 @@
     "forbidden": "You don't have permission to perform this action.",
     "notFound": "The requested data could not be found.",
     "conflict": "The action couldn't be completed because of a data conflict.",
-    "invalidArgument": "Please check the entered data."
+    "invalidArgument": "Please check the entered data.",
+    "unavailable": "The service is temporarily unavailable. Please try again in a moment."
+  },
+  "analytics": {
+    "back": "Your links",
+    "created": "Created {date}",
+    "period": {
+      "label": "Period",
+      "24h": "24h",
+      "7d": "7d",
+      "30d": "30d",
+      "90d": "90d",
+      "custom": "Custom"
+    },
+    "periodSummary": {
+      "24h": "Last 24 hours",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "90d": "Last 90 days",
+      "custom": "Selected period"
+    },
+    "custom": {
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "errors": {
+        "required": "Specify both dates.",
+        "order": "The start must be earlier than the end.",
+        "tooLong": "The period can't exceed 365 days."
+      }
+    },
+    "granularity": {
+      "label": "Group by",
+      "auto": "Auto",
+      "5m": "5 minutes",
+      "15m": "15 minutes",
+      "30m": "30 minutes",
+      "1h": "1 hour",
+      "6h": "6 hours",
+      "12h": "12 hours",
+      "1d": "1 day",
+      "7d": "7 days"
+    },
+    "totalClicks": "Total clicks",
+    "clicksOverTime": "Clicks over time",
+    "clicks": "{count, plural, one {# click} other {# clicks}}",
+    "incompleteInterval": "Incomplete interval",
+    "noData": "No data",
+    "breakdowns": {
+      "countries": "Countries",
+      "cities": "Cities",
+      "devices": "Devices",
+      "operating_systems": "Operating systems",
+      "browsers": "Browsers",
+      "referrers": "Referrers"
+    },
+    "values": {
+      "other": "Other",
+      "unknown": "Unknown"
+    },
+    "devices": {
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "tablet": "Tablet"
+    },
+    "error": {
+      "title": "Couldn't load analytics",
+      "retry": "Try again"
+    },
+    "notFound": {
+      "title": "Link not found",
+      "description": "There's no such link in your account.",
+      "back": "Back to your links"
+    }
   },
   "notFound": {
     "title": "Page not found",

@@ -138,6 +138,18 @@ body {
   }
 }
 
+/* Нативные контролы (select, datetime-local): color-scheme красит выпадающий
+   список и иконку календаря в тёмной теме. Для light ничего не нужно. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .themed-control {
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] .themed-control {
+  color-scheme: dark;
+}
+
 :root[data-theme="dark"] .themed-scroll {
   scrollbar-width: thin;
   color-scheme: dark;

@@ -4,6 +4,8 @@ import type {
   ApiErrorDetail,
   ClicksPage,
   CreateLinkResponse,
+  GetLinkAnalyticsParams,
+  GetLinkAnalyticsResponse,
 } from "./types";
 
 export class ApiError extends Error {
@@ -64,7 +66,10 @@ async function request<T>(
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-  } catch {
+  } catch (err) {
+    // Отмена запроса (смена фильтров/размонтирование) — не сетевая ошибка:
+    // пробрасываем как есть, вызывающий код её игнорирует.
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
     // Сообщение техническое, для отображения компоненты берут перевод по коду.
     throw new ApiError(0, { code: "network_error", message: "Network error" });
   }
@@ -92,6 +97,26 @@ async function request<T>(
 export const api = {
   getClicks: (params: { limit: number; offset: number }) =>
     request<ClicksPage>("/api/v1/clicks", { method: "GET", params }),
+
+  getLinkAnalytics: ({
+    code,
+    from,
+    to,
+    granularity,
+    signal,
+  }: GetLinkAnalyticsParams) =>
+    request<GetLinkAnalyticsResponse>(
+      `/api/v1/analytics/${encodeURIComponent(code)}`,
+      {
+        method: "GET",
+        signal,
+        params: {
+          from: from.toISOString(),
+          to: to?.toISOString(),
+          granularity,
+        },
+      },
+    ),
 
   createLink: (url: string) =>
     request<CreateLinkResponse>("/api/v1/link", {
