@@ -100,6 +100,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Плавный скролл к якорям (например, #analytics). Уважаем системную настройку
+   «уменьшить движение». При переходах между страницами Next сам отключает его
+   на время навигации благодаря data-scroll-behavior="smooth" на <html>. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -136,6 +145,18 @@ body {
     width: 8px;
     height: 8px;
   }
+}
+
+/* Нативные контролы (select, datetime-local): color-scheme красит выпадающий
+   список и иконку календаря в тёмной теме. Для light ничего не нужно. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .themed-control {
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] .themed-control {
+  color-scheme: dark;
 }
 
 :root[data-theme="dark"] .themed-scroll {

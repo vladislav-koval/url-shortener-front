@@ -1,14 +1,17 @@
-import { BarChart3, Infinity as InfinityIcon, Link2, Zap } from "lucide-react";
+import { Link2 } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { AnalyticsPreview } from "@/components/home/analytics-preview";
+import { Faq } from "@/components/home/faq";
+import { FeatureGrid } from "@/components/home/feature-grid";
+import { HowItWorks } from "@/components/home/how-it-works";
 import { ShortenForm } from "@/components/shorten-form";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/config";
 
-const FEATURE_ICONS = [Zap, BarChart3, InfinityIcon] as const;
-const FEATURE_KEYS = ["instant", "stats", "free"] as const;
+const OG_LOCALES = { ru: "ru_RU", en: "en_US" } as const;
 
 export async function generateMetadata({
   params,
@@ -19,7 +22,6 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "metadata" });
   const url = `${SITE_URL}/${locale}`;
-  const ogLocale = locale === "ru" ? "ru_RU" : "en_US";
 
   return {
     title: t("title"),
@@ -36,7 +38,10 @@ export async function generateMetadata({
       description: t("description"),
       url,
       siteName: "tiniq",
-      locale: ogLocale,
+      locale: OG_LOCALES[locale],
+      alternateLocale: routing.locales
+        .filter((l) => l !== locale)
+        .map((l) => OG_LOCALES[l]),
       type: "website",
     },
     twitter: {
@@ -52,21 +57,67 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("home");
+  const tMeta = await getTranslations("metadata");
+  const pageUrl = `${SITE_URL}/${locale}`;
+
+  // Структурированные данные: только то, что есть в продукте.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "tiniq",
+        url: pageUrl,
+        inLanguage: locale,
+      },
+      {
+        "@type": "WebApplication",
+        "@id": `${SITE_URL}/#webapp`,
+        name: "tiniq",
+        url: pageUrl,
+        description: tMeta("description"),
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        inLanguage: routing.locales,
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        featureList: [
+          t("features.shorten.title"),
+          t("features.analytics.title"),
+          t("features.qr.title"),
+        ],
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+    ],
+  };
 
   return (
     <div className="relative flex flex-1 flex-col">
-      <div className="glow bg-grid pointer-events-none absolute inset-0 -z-10" />
+      <script
+        type="application/ld+json"
+        // "<" экранируем, чтобы строка не могла закрыть тег script.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
 
-      <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-4 pt-16 pb-24 sm:px-6 sm:pt-24">
+      {/* Фон только у первого экрана и плавно затухает вниз, иначе сетка
+          тянулась бы через всю длинную страницу. */}
+      <div className="glow bg-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[44rem] [mask-image:linear-gradient(to_bottom,black_50%,transparent)]" />
+
+      <section className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-28">
         <span className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface px-3 py-1 text-xs font-medium text-muted">
           <Link2 className="h-3.5 w-3.5" />
           {t("badge")}
         </span>
 
-        <h1 className="text-balance text-center text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-          {t("titleLine1")}{" "}
-          <span className="bg-gradient-to-br from-accent to-accent-2 bg-clip-text text-transparent">
-            {t("titleAccent")}
+        <h1 className="text-balance text-center text-[1.9rem] font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+          <span className="block">{t("titleLine1")}</span>{" "}
+          <span className="block">
+            <span className="inline-block bg-gradient-to-br from-accent to-accent-2 bg-clip-text text-transparent">
+              {t("titleAccent")}
+            </span>
           </span>
         </h1>
 
@@ -77,26 +128,14 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         <div className="mt-10 w-full max-w-xl">
           <ShortenForm />
         </div>
-
-        <div className="mt-20 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
-          {FEATURE_KEYS.map((key, i) => {
-            const Icon = FEATURE_ICONS[i];
-            return (
-              <div key={key} className="rounded-2xl border border-surface-border bg-surface p-5">
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
-                  <Icon className="h-4.5 w-4.5" />
-                </div>
-                <h2 className="text-sm font-semibold text-foreground">
-                  {t(`features.${key}.title`)}
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
-                  {t(`features.${key}.description`)}
-                </p>
-              </div>
-            );
-          })}
-        </div>
       </section>
+
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-20 px-4 pb-24 sm:gap-28 sm:px-6 sm:pb-32">
+        <FeatureGrid />
+        <AnalyticsPreview />
+        <HowItWorks />
+        <Faq />
+      </div>
     </div>
   );
 }

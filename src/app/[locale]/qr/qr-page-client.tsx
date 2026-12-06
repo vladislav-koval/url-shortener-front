@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { QrCode as QrCodeIcon } from "lucide-react";
 import { QrCustomizer } from "@/components/qr/qr-customizer";
 import { QrActions } from "@/components/qr/qr-actions";
+import { Link } from "@/i18n/navigation";
 import { DEFAULT_QR_OPTIONS, type QrOptions } from "@/lib/qr/types";
 import { isValidHttpUrl, MAX_URL_LENGTH } from "@/lib/validate-url";
 
@@ -37,6 +38,16 @@ export function QrPageClient() {
 
       <p className="mx-auto mt-4 max-w-lg text-balance text-center text-base text-muted sm:text-lg">
         {t("subtitle")}
+      </p>
+
+      <p className="mx-auto mt-3 max-w-lg text-balance text-center text-sm text-muted">
+        {t.rich("shortenHint", {
+          link: (chunks) => (
+            <Link href="/" className="font-medium text-accent hover:underline">
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
 
       <div className="mt-10 flex items-center rounded-2xl border border-surface-border bg-surface p-3 shadow-xl shadow-black/[0.03]">

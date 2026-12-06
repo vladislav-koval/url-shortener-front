@@ -4,11 +4,10 @@ import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   AlertCircle,
+  ChartNoAxesColumn,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  LogIn,
-  MousePointerClick,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api";
@@ -16,13 +15,14 @@ import { API_BASE_URL } from "@/lib/config";
 import type { ClicksPage } from "@/lib/types";
 import { CopyButton } from "@/components/copy-button";
 import { QrPopover } from "@/components/qr/qr-popover";
+import { SignInPrompt } from "@/components/sign-in-prompt";
 import { useApiErrorMessage } from "@/lib/use-api-error-message";
 import { Link } from "@/i18n/navigation";
 
 const PAGE_SIZE = 10;
 
 export function DashboardClient() {
-  const { status, loginUrl } = useAuth();
+  const { status } = useAuth();
   const t = useTranslations("dashboard");
   const format = useFormatter();
   const getApiErrorMessage = useApiErrorMessage();
@@ -60,24 +60,7 @@ export function DashboardClient() {
   }, [status, offset, getApiErrorMessage]);
 
   if (status === "anonymous") {
-    return (
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 py-24 text-center sm:px-6">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent">
-          <MousePointerClick className="h-6 w-6" />
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t("anonymous.title")}
-        </h1>
-        <p className="mt-2 max-w-sm text-muted">{t("anonymous.subtitle")}</p>
-        <a
-          href={loginUrl}
-          className="mt-6 flex items-center gap-2 rounded-full bg-gradient-to-br from-accent to-accent-2 px-5 py-2.5 text-sm font-semibold text-accent-foreground transition-transform hover:scale-[1.03] active:scale-[0.98]"
-        >
-          <LogIn className="h-4 w-4" />
-          {t("anonymous.cta")}
-        </a>
-      </div>
-    );
+    return <SignInPrompt />;
   }
 
   const total = page?.total ?? 0;
@@ -156,10 +139,15 @@ export function DashboardClient() {
                       <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted" />
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
-                      <span className="flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
-                        <MousePointerClick className="h-3 w-3" />
+                      <Link
+                        href={`/dashboard/${item.short_code}`}
+                        aria-label={`${t("viewAnalytics")}: ${item.short_code}`}
+                        title={t("viewAnalytics")}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-medium text-accent shadow-sm transition-all hover:border-accent/60 hover:bg-accent/20 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <ChartNoAxesColumn className="h-4 w-4" />
                         {item.click_count}
-                      </span>
+                      </Link>
                       <div className="hidden shrink-0 items-center gap-3 sm:flex">
                         <QrPopover
                           value={shortUrl}

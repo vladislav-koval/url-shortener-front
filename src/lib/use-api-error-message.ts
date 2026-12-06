@@ -30,6 +30,10 @@ export function useApiErrorMessage() {
         case "invalid_argument":
           return t("invalidArgument");
 
+        case "unavailable":
+        case "deadline_exceeded":
+          return t("unavailable");
+
         case "internal_error":
         case "unknown_error":
         default:

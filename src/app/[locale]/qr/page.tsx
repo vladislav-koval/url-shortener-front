@@ -35,6 +35,9 @@ export async function generateMetadata({
       url,
       siteName: "tiniq",
       locale: ogLocale,
+      alternateLocale: routing.locales
+        .filter((l) => l !== locale)
+        .map((l) => (l === "ru" ? "ru_RU" : "en_US")),
       type: "website",
     },
     twitter: {

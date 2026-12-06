@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink, Loader2, Sparkles, User } from "lucide-react";
 import { api, isInvalidArgument } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import { API_BASE_URL } from "@/lib/config";
 import type { CreateLinkResponse } from "@/lib/types";
 import { CopyButton } from "@/components/copy-button";
@@ -13,6 +14,7 @@ import { isValidHttpUrl, MAX_URL_LENGTH } from "@/lib/validate-url";
 
 export function ShortenForm() {
   const t = useTranslations("shortenForm");
+  const { status, loginUrl } = useAuth();
   const getApiErrorMessage = useApiErrorMessage();
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
@@ -82,6 +84,23 @@ export function ShortenForm() {
       {error && (
         <p className="mt-3 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
+        </p>
+      )}
+
+      {/* Ненавязчивая подсказка: анонимная ссылка не привязывается к
+          аккаунту, и статистику по ней потом не увидеть. */}
+      {status === "anonymous" && !error && (
+        <p className="mt-3 text-center text-[13px] text-muted">
+          {t.rich("authHint", {
+            login: (chunks) => (
+              <a
+                href={loginUrl}
+                className="font-medium text-accent hover:underline"
+              >
+                {chunks}
+              </a>
+            ),
+          })}
         </p>
       )}
 

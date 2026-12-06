@@ -40,6 +40,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // Плавный скролл к якорям (#analytics), но при переходах между страницами
+      // Next сам отключает его на время навигации, чтобы не было «проезда».
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
