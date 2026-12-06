@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Free URL Shortener — tiniq",
-    "description": "Shorten long URLs for free and track clicks. A fast and simple URL shortener with no sign-up required.",
-    "ogImageAlt": "tiniq — URL shortener"
+    "title": "Free URL Shortener with Click Analytics — tiniq",
+    "description": "Shorten links for free and track clicks by country, city, device and referrer. Includes a customizable QR code generator.",
+    "ogImageAlt": "tiniq — URL shortener with click analytics"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -17,29 +17,88 @@
     "toggle": "Switch language"
   },
   "footer": {
+    "home": "Home",
     "feedback": "Feedback"
   },
   "home": {
-    "badge": "Short links, nothing extra",
-    "titleLine1": "Turn long links",
-    "titleAccent": "into short ones",
-    "subtitle": "Paste a URL, get a short link, and track clicks on it — simple, fast, no clutter.",
+    "badge": "Links, analytics and QR codes",
+    "titleLine1": "Shorten links.",
+    "titleAccent": "Track clicks.",
+    "subtitle": "A free URL shortener with detailed click analytics and a QR code generator.",
     "features": {
-      "instant": {
-        "title": "Instant",
-        "description": "Paste a link and get a short code in a second, no sign-up required."
+      "title": "Everything you need for your links",
+      "shorten": {
+        "title": "Fast shortening",
+        "description": "Turn long URLs into short links in a second. No sign-up required."
       },
-      "stats": {
-        "title": "Click analytics",
-        "description": "Sign in to save your links and track clicks for each one."
+      "analytics": {
+        "title": "Detailed analytics",
+        "description": "Clicks over time, plus countries, cities, devices, operating systems, browsers and traffic sources.",
+        "link": "See an example"
+      },
+      "qr": {
+        "title": "QR code generator",
+        "description": "Make a QR code for any link and customize how it looks.",
+        "link": "Open the generator"
       },
       "free": {
-        "title": "Free",
-        "description": "Shorten as many links as you want — no fees, no hidden limits."
+        "title": "Free to use",
+        "description": "All features are available for free."
+      }
+    },
+    "analyticsPreview": {
+      "title": "Detailed click analytics",
+      "description": "See how clicks change over time and where your visitors come from: countries, devices and traffic sources.",
+      "demoBadge": "Demo data",
+      "note": "Analytics are available for links created while signed in.",
+      "ctaLogin": "Sign in with Google",
+      "ctaDashboard": "Open dashboard"
+    },
+    "howTo": {
+      "title": "How to shorten a URL",
+      "steps": {
+        "paste": {
+          "title": "Paste your URL",
+          "description": "Copy the long link and paste it into the field at the top of the page."
+        },
+        "shorten": {
+          "title": "Click Shorten",
+          "description": "Your short link appears right below, and you can make a QR code for it in one click."
+        },
+        "share": {
+          "title": "Share it and check the stats",
+          "description": "Send the link around and follow clicks in your dashboard. Stats are available for links created while signed in."
+        }
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "what": {
+          "question": "What is a short link?",
+          "answer": "A short link is a compact web address that redirects visitors to the original page. It's easier to share in messages and social posts, and it fits better in print."
+        },
+        "register": {
+          "question": "Do I need an account?",
+          "answer": "You don't need an account to shorten a link. To track its clicks, sign in with Google before shortening: the link is then saved to your account. Links created while signed out aren't added to an account."
+        },
+        "stats": {
+          "question": "What analytics do I get?",
+          "answer": "Clicks over any period of up to 365 days, a timeline, and breakdowns by country, city, device, operating system, browser and referrer. Only the link's owner can see its stats."
+        },
+        "updates": {
+          "question": "When are click stats updated?",
+          "answer": "Stats update automatically with a short delay after each click on a short link."
+        },
+        "qr": {
+          "question": "How do I make a QR code for a link?",
+          "answer": "Click QR next to a short link, or open the <qr>QR code generator</qr>: paste any URL, customize the shape, colors and logo, then download a PNG or SVG. Scans of a short link's QR code count as regular clicks in its stats."
+        }
       }
     }
   },
   "shortenForm": {
+    "authHint": "<login>Sign in</login> before shortening a link to track its clicks",
     "placeholder": "https://example.com/...",
     "submit": "Shorten",
     "linked": "linked",
@@ -54,6 +113,7 @@
     },
     "title": "QR code from any link",
     "subtitle": "Paste a link — get a QR code you can customize and download.",
+    "shortenHint": "A short link makes a simpler QR code that's easier to scan, and its scans show up in analytics. <link>Shorten a link</link>",
     "placeholder": "https://example.com/...",
     "invalidUrl": "This doesn't look like a link. Check the address and try again.",
     "urlTooLong": "This link is too long (max {max} characters).",

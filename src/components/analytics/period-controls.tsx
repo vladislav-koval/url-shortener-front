@@ -93,7 +93,7 @@ export function PeriodControls({
   };
 
   const pillClass = (active: boolean) =>
-    `cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+    `min-w-0 flex-auto cursor-pointer whitespace-nowrap rounded-full px-1.5 py-1.5 text-center text-[13px] font-semibold transition-colors min-[400px]:px-3 min-[400px]:text-sm sm:flex-none sm:px-3.5 ${
       active ? "bg-accent/10 text-accent" : "text-muted hover:text-foreground"
     }`;
 
@@ -106,7 +106,7 @@ export function PeriodControls({
         <div
           role="group"
           aria-label={t("period.label")}
-          className="inline-flex flex-wrap gap-1 self-start rounded-full border border-surface-border bg-surface p-1"
+          className="flex w-full gap-1 rounded-full border border-surface-border bg-surface p-1 sm:inline-flex sm:w-auto sm:flex-wrap sm:self-start"
         >
           {PRESET_PERIODS.map((period) => (
             <button

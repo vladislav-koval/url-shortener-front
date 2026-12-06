@@ -15,10 +15,13 @@ export function BreakdownCard({
   kind,
   items,
   total,
+  headingLevel: Heading = "h2",
 }: {
   kind: BreakdownKey;
   items: BreakdownItem[];
   total: number;
+  // Уровень заголовка зависит от места на странице (на главной карточки — H3).
+  headingLevel?: "h2" | "h3";
 }) {
   const t = useTranslations("analytics");
   const format = useFormatter();
@@ -57,7 +60,9 @@ export function BreakdownCard({
 
   return (
     <section className="rounded-2xl border border-surface-border bg-surface p-4 sm:p-5">
-      <h2 className="text-sm font-semibold">{t(`breakdowns.${kind}`)}</h2>
+      <Heading className="text-sm font-semibold">
+        {t(`breakdowns.${kind}`)}
+      </Heading>
 
       {items.length === 0 ? (
         <div className="flex min-h-24 flex-col items-center justify-center gap-1.5 text-sm text-muted">

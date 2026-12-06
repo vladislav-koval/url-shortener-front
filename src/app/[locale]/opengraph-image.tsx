@@ -80,15 +80,17 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         <div
           style={{
             display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
             marginTop: 56,
-            fontSize: 44,
+            fontSize: 52,
             fontWeight: 600,
-            color: "#f2f2f7",
             textAlign: "center",
-            lineHeight: 1.3,
+            lineHeight: 1.25,
           }}
         >
-          {t("titleLine1")}&nbsp;{t("titleAccent")}
+          <div style={{ display: "flex", color: "#f2f2f7" }}>{t("titleLine1")}</div>
+          <div style={{ display: "flex", color: "#8b7cf9" }}>{t("titleAccent")}</div>
         </div>
 
         <div
