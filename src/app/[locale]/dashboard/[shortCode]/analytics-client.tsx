@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useApiErrorMessage } from "@/lib/use-api-error-message";
+import { useBrowserTimeZone } from "@/lib/use-browser-time-zone";
 import { useLinkAnalytics } from "@/lib/use-link-analytics";
 import {
   parseFilters,
@@ -49,6 +50,7 @@ export function AnalyticsClient({ code }: { code: string }) {
   const { status } = useAuth();
   const t = useTranslations("analytics");
   const format = useFormatter();
+  const timeZone = useBrowserTimeZone();
   const getApiErrorMessage = useApiErrorMessage();
 
   // URL — источник истины для фильтров. Невалидные параметры при разборе
@@ -112,7 +114,7 @@ export function AnalyticsClient({ code }: { code: string }) {
                     ? format.dateTimeRange(
                         result.request.from,
                         result.request.to,
-                        { dateStyle: "medium", timeStyle: "short" },
+                        { dateStyle: "medium", timeStyle: "short", timeZone },
                       )
                     : t(`periodSummary.${result.request.period}`)}
                 </p>

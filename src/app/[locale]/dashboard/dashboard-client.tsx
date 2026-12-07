@@ -17,6 +17,7 @@ import { CopyButton } from "@/components/copy-button";
 import { QrPopover } from "@/components/qr/qr-popover";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { useApiErrorMessage } from "@/lib/use-api-error-message";
+import { useBrowserTimeZone } from "@/lib/use-browser-time-zone";
 import { Link } from "@/i18n/navigation";
 
 const PAGE_SIZE = 10;
@@ -25,6 +26,7 @@ export function DashboardClient() {
   const { status } = useAuth();
   const t = useTranslations("dashboard");
   const format = useFormatter();
+  const timeZone = useBrowserTimeZone();
   const getApiErrorMessage = useApiErrorMessage();
   const [page, setPage] = useState<ClicksPage | null>(null);
   const [offset, setOffset] = useState(0);
@@ -109,14 +111,11 @@ export function DashboardClient() {
           <ul className="divide-y divide-surface-border">
             {page.items.map((item) => {
               const shortUrl = `${API_BASE_URL}/${item.short_code}`;
-              // timeZone: "UTC" — фиксируем, чтобы серверный и клиентский
-              // рендер форматировали дату одинаково (иначе разные таймзоны
-              // среды дают hydration mismatch на этом же тексте).
               const formattedDate = format.dateTime(new Date(item.created_at), {
                 year: "numeric",
                 month: "short",
                 day: "numeric",
-                timeZone: "UTC",
+                timeZone,
               });
 
               return (

@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { BUCKET_WIDTH_MS, DAY_MS } from "@/lib/analytics/periods";
 import type { ResolvedGranularity, TimelinePoint } from "@/lib/types";
+import { useBrowserTimeZone } from "@/lib/use-browser-time-zone";
 
 interface ChartPoint {
   start: number;
@@ -31,11 +32,20 @@ interface AxisStyle {
 
 // Формат подписей оси зависит и от ширины бакета, и от длины всего периода:
 // на коротком периоде достаточно времени, на длинном — только даты.
-function getAxisStyle(widthMs: number, rangeMs: number): AxisStyle {
+function getAxisStyle(
+  widthMs: number,
+  fromMs: number,
+  toMs: number,
+): AxisStyle {
   const subDay = widthMs < DAY_MS;
+  const rangeMs = toMs - fromMs;
+  // Сутки считаются по местному времени браузера. Если период захватывает
+  // полночь, одного времени мало — иначе непонятно, к какому дню оно относится.
+  const crossesMidnight =
+    new Date(fromMs).toDateString() !== new Date(toMs - 1).toDateString();
   return {
     showTime: subDay && rangeMs <= 7 * DAY_MS,
-    showDate: !subDay || rangeMs > 36 * 60 * 60 * 1000,
+    showDate: !subDay || crossesMidnight,
     showYear: rangeMs > 180 * DAY_MS,
   };
 }
@@ -51,11 +61,16 @@ function ChartTooltip({
 }) {
   const t = useTranslations("analytics");
   const format = useFormatter();
+  const timeZone = useBrowserTimeZone();
 
   const point = payload?.[0]?.payload as ChartPoint | undefined;
   if (!active || !point) return null;
 
-  const timeOptions = { hour: "2-digit", minute: "2-digit" } as const;
+  const timeOptions = {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone,
+  } as const;
   const fullOptions = {
     month: "short",
     day: "numeric",
@@ -63,10 +78,10 @@ function ChartTooltip({
     ...timeOptions,
   } as const;
 
-  // Конец интервала — исключающий, поэтому «тот же день» проверяем по end − 1.
+  // Интервал, который заканчивается в полночь или позже, показывает обе даты:
+  // «7 дек., 23:00 – 8 дек., 00:00».
   const sameDay =
-    new Date(point.start).toDateString() ===
-    new Date(point.end - 1).toDateString();
+    new Date(point.start).toDateString() === new Date(point.end).toDateString();
   const interval = sameDay
     ? `${format.dateTime(point.start, fullOptions)} – ${format.dateTime(point.end, timeOptions)}`
     : `${format.dateTime(point.start, fullOptions)} – ${format.dateTime(point.end, fullOptions)}`;
@@ -99,11 +114,11 @@ export function ClicksChart({
 }) {
   const t = useTranslations("analytics");
   const format = useFormatter();
+  const timeZone = useBrowserTimeZone();
 
   const toMs = requestTo.getTime();
-  const rangeMs = toMs - requestFrom.getTime();
   const widthMs = BUCKET_WIDTH_MS[granularity];
-  const axisStyle = getAxisStyle(widthMs, rangeMs);
+  const axisStyle = getAxisStyle(widthMs, requestFrom.getTime(), toMs);
 
   const data = useMemo<ChartPoint[]>(
     () =>
@@ -127,6 +142,7 @@ export function ClicksChart({
       year: axisStyle.showYear ? "2-digit" : undefined,
       hour: axisStyle.showTime ? "2-digit" : undefined,
       minute: axisStyle.showTime ? "2-digit" : undefined,
+      timeZone,
     });
 
   const gridStroke = "color-mix(in oklab, var(--foreground) 12%, transparent)";

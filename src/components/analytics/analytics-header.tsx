@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { API_BASE_URL } from "@/lib/config";
 import type { LinkAnalyticsLink } from "@/lib/types";
+import { useBrowserTimeZone } from "@/lib/use-browser-time-zone";
 import { CopyButton } from "@/components/copy-button";
 import { QrPopover } from "@/components/qr/qr-popover";
 
@@ -28,6 +29,7 @@ export function AnalyticsHeader({
 }) {
   const t = useTranslations("analytics");
   const format = useFormatter();
+  const timeZone = useBrowserTimeZone();
 
   const shortUrl = `${API_BASE_URL}/${code}`;
   const displayShortUrl = shortUrl.replace(/^https?:\/\//i, "");
@@ -80,6 +82,7 @@ export function AnalyticsHeader({
                     year: "numeric",
                     month: "short",
                     day: "numeric",
+                    timeZone,
                   }),
                 })}
               </span>
