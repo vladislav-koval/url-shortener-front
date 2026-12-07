@@ -24,6 +24,25 @@ interface Draft {
 
 type DraftError = "required" | "order" | "tooLong";
 
+interface Range {
+  from: number;
+  to: number;
+}
+
+function toDraft({ from, to }: Range): Draft {
+  return { from: toDateTimeLocalValue(from), to: toDateTimeLocalValue(to) };
+}
+
+// Значения datetime-local — местное время браузера.
+function parseDraft(draft: Draft): Range | DraftError {
+  const from = new Date(draft.from).getTime();
+  const to = new Date(draft.to).getTime();
+  if (Number.isNaN(from) || Number.isNaN(to)) return "required";
+  if (from >= to) return "order";
+  if (to - from > MAX_RANGE_MS) return "tooLong";
+  return { from, to };
+}
+
 export function PeriodControls({
   filters,
   onChange,
@@ -32,16 +51,34 @@ export function PeriodControls({
   onChange: (next: AnalyticsFilters) => void;
 }) {
   const t = useTranslations("analytics");
-  // draft !== null — панель произвольного диапазона открыта.
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [draftError, setDraftError] = useState<DraftError | null>(null);
+  const applied: Range | null =
+    filters.period === "custom"
+      ? { from: filters.customFrom!, to: filters.customTo! }
+      : null;
+  // «Произвольный» выбран, но диапазон ещё не применён.
+  const [pending, setPending] = useState(false);
+  // Значения в полях; null — пока показываем применённый диапазон из URL.
+  const [edited, setEdited] = useState<Draft | null>(null);
+  // Последний применённый диапазон — восстанавливается после пресетов.
+  const [lastApplied, setLastApplied] = useState<Range | null>(null);
 
   const rangeMs = getFiltersRangeMs(filters);
-  const activePeriod = draft ? "custom" : filters.period;
+  const isCustom = pending || applied !== null;
+  const activePeriod = isCustom ? "custom" : filters.period;
+  const draft = isCustom ? (edited ?? (applied && toDraft(applied))) : null;
+
+  const parsed = draft && parseDraft(draft);
+  const draftError = typeof parsed === "string" ? parsed : null;
+  const unchanged =
+    draft !== null &&
+    applied !== null &&
+    draft.from === toDraft(applied).from &&
+    draft.to === toDraft(applied).to;
 
   const selectPreset = (period: PresetPeriod) => {
-    setDraft(null);
-    setDraftError(null);
+    if (applied) setLastApplied(applied);
+    setPending(false);
+    setEdited(null);
     onChange(
       withCompatibleGranularity({
         ...filters,
@@ -52,42 +89,33 @@ export function PeriodControls({
     );
   };
 
-  const toggleCustom = () => {
-    if (draft) {
-      setDraft(null);
-      setDraftError(null);
-      return;
-    }
-    // Стартовые значения — текущий эффективный период.
-    const to = filters.period === "custom" ? filters.customTo! : Date.now();
-    const from =
-      filters.period === "custom"
-        ? filters.customFrom!
-        : to - PRESET_DURATION_MS[filters.period];
-    setDraft({
-      from: toDateTimeLocalValue(from),
-      to: toDateTimeLocalValue(to),
-    });
+  const selectCustom = () => {
+    if (filters.period === "custom" || pending) return;
+    // Стартовые значения — последний применённый диапазон, а если его ещё
+    // не было — границы текущего пресета.
+    const now = Date.now();
+    setEdited(
+      toDraft(
+        lastApplied ?? {
+          from: now - PRESET_DURATION_MS[filters.period],
+          to: now,
+        },
+      ),
+    );
+    setPending(true);
   };
 
   const applyCustom = () => {
-    if (!draft) return;
-    if (!draft.from || !draft.to) return setDraftError("required");
-
-    const from = new Date(draft.from).getTime();
-    const to = new Date(draft.to).getTime();
-    if (Number.isNaN(from) || Number.isNaN(to)) return setDraftError("required");
-    if (from >= to) return setDraftError("order");
-    if (to - from > MAX_RANGE_MS) return setDraftError("tooLong");
-
-    setDraft(null);
-    setDraftError(null);
+    if (!parsed || typeof parsed === "string" || unchanged) return;
+    // pending и edited не сбрасываем: URL обновляется не мгновенно, и панель
+    // иначе на миг закрылась бы.
+    setEdited(draft);
     onChange(
       withCompatibleGranularity({
         ...filters,
         period: "custom",
-        customFrom: from,
-        customTo: to,
+        customFrom: parsed.from,
+        customTo: parsed.to,
       }),
     );
   };
@@ -97,8 +125,15 @@ export function PeriodControls({
       active ? "bg-accent/10 text-accent" : "text-muted hover:text-foreground"
     }`;
 
+  // На мобильных подпись стоит слева (колонки общие для обоих полей через
+  // subgrid), на sm+ — над полем. Уже 360px колонка одна и подпись тоже над
+  // полем: иначе длинный формат даты (с AM/PM) не помещается.
+  const labelClass =
+    "col-span-full grid grid-cols-subgrid items-center gap-y-1 text-xs font-medium text-muted sm:flex sm:min-w-0 sm:flex-none sm:flex-col sm:items-stretch sm:gap-1";
+  // 16px на мобильных: при меньшем шрифте iOS Safari увеличивает страницу
+  // при фокусе на поле.
   const inputClass =
-    "themed-control h-10 rounded-xl border border-surface-border bg-surface px-3 text-sm text-foreground";
+    "themed-control h-10 w-full min-w-0 rounded-xl border border-surface-border bg-surface px-3 text-base text-foreground sm:w-auto sm:text-sm";
 
   return (
     <div>
@@ -122,8 +157,8 @@ export function PeriodControls({
           <button
             type="button"
             aria-pressed={activePeriod === "custom"}
-            aria-expanded={draft !== null}
-            onClick={toggleCustom}
+            aria-expanded={isCustom}
+            onClick={selectCustom}
             className={pillClass(activePeriod === "custom")}
           >
             {t("period.custom")}
@@ -157,41 +192,47 @@ export function PeriodControls({
       </div>
 
       {draft && (
-        <div className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border border-surface-border bg-surface p-4">
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-muted sm:flex-none">
+        <div className="mt-3 grid grid-cols-1 gap-x-3 gap-y-2 rounded-2xl border border-surface-border bg-surface p-3 min-[360px]:grid-cols-[auto_minmax(0,1fr)] min-[400px]:p-4 sm:flex sm:flex-wrap sm:items-end sm:gap-3">
+          <label className={labelClass}>
             {t("custom.from")}
             <input
               type="datetime-local"
               value={draft.from}
               onChange={(event) =>
-                setDraft({ ...draft, from: event.target.value })
+                setEdited({ ...draft, from: event.target.value })
               }
               className={inputClass}
             />
           </label>
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-muted sm:flex-none">
+          <label className={labelClass}>
             {t("custom.to")}
             <input
               type="datetime-local"
               value={draft.to}
               onChange={(event) =>
-                setDraft({ ...draft, to: event.target.value })
+                setEdited({ ...draft, to: event.target.value })
               }
               className={inputClass}
             />
           </label>
-          <button
-            type="button"
-            onClick={applyCustom}
-            className="h-10 cursor-pointer rounded-xl bg-gradient-to-br from-accent to-accent-2 px-5 text-sm font-semibold text-accent-foreground transition-transform hover:scale-[1.03] active:scale-[0.98]"
-          >
-            {t("custom.apply")}
-          </button>
+          {/* На мобильных ошибка стоит над кнопкой, на sm+ — отдельной
+              строкой под всей панелью (sm:order-last). */}
           {draftError && (
-            <p role="alert" className="basis-full text-sm text-danger">
+            <p
+              role="alert"
+              className="col-span-full text-sm text-danger sm:order-last sm:basis-full"
+            >
               {t(`custom.errors.${draftError}`)}
             </p>
           )}
+          <button
+            type="button"
+            onClick={applyCustom}
+            disabled={draftError !== null || unchanged}
+            className="col-span-full mt-1 h-10 w-full cursor-pointer rounded-xl bg-gradient-to-br from-accent to-accent-2 px-5 text-sm font-semibold text-accent-foreground transition-transform hover:scale-[1.03] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:active:scale-100 sm:mt-0 sm:w-auto"
+          >
+            {t("custom.apply")}
+          </button>
         </div>
       )}
     </div>
